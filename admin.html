@@ -1,1 +1,169 @@
 
+
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIKHAKURA Admin</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f3f6fc;color:#102b62;margin:0}
+header{background:#102b62;color:white;padding:20px;text-align:center;border-bottom:5px solid #ed1024}
+main{max-width:760px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 18px #ccd4e2;margin-bottom:20px}
+input,textarea,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;font-size:16px}
+input,textarea,select{border:1px solid #ccd4e2}
+textarea{min-height:180px}
+button{background:#1459d9;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#102b62}
+.hidden{display:none}
+#msg{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>तिखाकुरा | TIKHAKURA</h1>
+<p>Secure Editorial Dashboard</p>
+</header>
+<main>
+<section class="card" id="loginBox">
+<h2>Editor Login</h2>
+<form id="loginForm">
+<input id="email" type="email" placeholder="Authorized email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button>Login Securely</button>
+</form>
+</section>
+
+<section class="card hidden" id="dashboard">
+<h2>News Publishing Dashboard</h2>
+<p id="welcome"></p>
+<button class="secondary" id="logout">Logout</button>
+<hr>
+<h3>Create News Article</h3>
+<form id="articleForm">
+<input id="title" placeholder="News headline in Nepali" required>
+<input id="titleen" placeholder="English headline (optional)">
+<input id="slug" placeholder="Article URL slug (e.g. nepal-news-today)" required>
+<input id="excerpt" placeholder="Short summary">
+<select id="category">
+<option value="national">राष्ट्रिय</option>
+<option value="politics">राजनीति</option>
+<option value="economy">अर्थतन्त्र</option>
+<option value="society">समाज</option>
+<option value="world">विश्व</option>
+<option value="entertainment">मनोरञ्जन</option>
+<option value="sports">खेलकुद</option>
+<option value="technology">प्रविधि</option>
+<option value="diaspora">प्रवास</option>
+</select>
+<textarea id="content" placeholder="Full news article content..." required></textarea>
+<input id="image" type="url" placeholder="Public cover image URL (optional)">
+<button type="button" id="draft">Save Draft</button>
+<button type="button" id="publish">Publish Article</button>
+</form>
+<p id="newsmsg"></p>
+</section>
+<p id="msg"></p>
+</main>
+
+<script type="module">
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase=createClient(
+'https://diipzwdhpfgwnyobjhcz.supabase.co',
+'sb_publishable_kvrVKagu7Nu6E1TNXeUNFA_RDOtVFbx'
+);
+
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let currentRole=null;
+
+async function checkSession(){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(session) await authorize(session.user);
+}
+
+async function authorize(user){
+ const {data:profile,error}=await supabase
+  .from('profiles').select('role,display_name')
+  .eq('id',user.id).maybeSingle();
+
+ if(error||!profile||!['admin','editor'].includes(profile.role)){
+  await supabase.auth.signOut();
+  $('msg').textContent='Access denied: account is not an authorized editor.';
+  return;
+ }
+ currentUser=user;
+ currentRole=profile.role;
+ $('loginBox').classList.add('hidden');
+ $('dashboard').classList.remove('hidden');
+ $('welcome').textContent='Signed in: '+user.email+' ('+profile.role+')';
+ $('msg').textContent='';
+}
+
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();
+ $('msg').textContent='Signing in...';
+ const {data,error}=await supabase.auth.signInWithPassword({
+  email:$('email').value,password:$('password').value
+ });
+ if(error){$('msg').textContent=error.message;return;}
+ await authorize(data.user);
+};
+
+$('logout').onclick=async()=>{
+ await supabase.auth.signOut();
+ currentUser=null;
+ currentRole=null;
+ $('dashboard').classList.add('hidden');
+ $('loginBox').classList.remove('hidden');
+};
+
+async function saveArticle(status){
+ if(!currentUser){$('newsmsg').textContent='Please log in first.';return;}
+ const title=$('title').value.trim();
+ const slug=$('slug').value.trim().toLowerCase();
+ const content=$('content').value.trim();
+ if(!title||!slug||!content){
+  $('newsmsg').textContent='Headline, slug and article content are required.';
+  return;
+ }
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){
+  $('newsmsg').textContent='Slug must use lowercase English letters, numbers and hyphens.';
+  return;
+ }
+ $('newsmsg').textContent='Saving...';
+ const article={
+  title_ne:title,
+  title_en:$('titleen').value.trim()||null,
+  slug,
+  excerpt:$('excerpt').value.trim()||null,
+  content,
+  cover_image_url:$('image').value.trim()||null,
+  category:$('category').value,
+  status,
+  author_id:currentUser.id,
+  published_at:status==='published'?new Date().toISOString():null
+ };
+ const {error}=await supabase.from('articles').insert(article);
+ $('newsmsg').textContent=error?'Error: '+error.message:
+  (status==='draft'?'Draft saved successfully.':'Article published successfully.');
+ if(!error)$('articleForm').reset();
+}
+$('draft').onclick=()=>saveArticle('draft');
+$('publish').onclick=()=>saveArticle('published');
+
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){
+  $('dashboard').classList.add('hidden');
+  $('loginBox').classList.remove('hidden');
+ }
+});
+
+checkSession();
+</script>
+</body>
+</html>
