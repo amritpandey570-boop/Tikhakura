@@ -1,1 +1,296 @@
 
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="तिखाकुरा — नेपाल र विश्वभरका नेपालीका लागि समाचार।">
+<title>समाचार | तिखाकुरा TIKHAKURA</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --red: #ed1024;
+  --blue: #1459d9;
+  --navy: #102b62;
+  --ink: #10131b;
+  --muted: #687080;
+  --line: #dce4f4;
+  --bg: #f3f6fc;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans Devanagari", Arial, sans-serif;
+}
+
+header {
+  background: white;
+  border-bottom: 3px solid var(--red);
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: auto;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.brand {
+  color: var(--navy);
+  font-size: 25px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.brand span { color: var(--red); }
+
+.back-link {
+  background: var(--blue);
+  color: white;
+  text-decoration: none;
+  padding: 9px 15px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+main {
+  max-width: 850px;
+  margin: 28px auto;
+  padding: 0 16px;
+}
+
+.article {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.category {
+  display: inline-block;
+  background: #fff0f1;
+  color: var(--red);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font-size: clamp(25px, 5vw, 38px);
+  line-height: 1.55;
+  margin: 5px 0 12px;
+  color: var(--navy);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.cover {
+  width: 100%;
+  max-height: 480px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 5px 0 22px;
+  display: none;
+}
+
+.content {
+  font-size: 17px;
+  line-height: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  text-align: center;
+  padding: 55px 15px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.message strong {
+  display: block;
+  font-size: 22px;
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px 15px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .header-inner { padding: 12px; }
+  .brand { font-size: 21px; }
+  .article { padding: 17px; }
+  .content { font-size: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="brand" href="index.html">तिखा<span>कुरा</span></a>
+    <a class="back-link" href="index.html">← मुख्य पृष्ठ</a>
+  </div>
+</header>
+
+<main>
+  <article class="article" id="article" style="display:none">
+    <div class="category" id="category"></div>
+    <h1 id="title"></h1>
+    <div class="meta" id="meta"></div>
+    <img class="cover" id="cover" alt="समाचारको तस्बिर">
+    <div class="content" id="content"></div>
+  </article>
+
+  <div class="message" id="message">
+    <strong>समाचार लोड हुँदैछ...</strong>
+    कृपया केही समय पर्खनुहोस्।
+  </div>
+</main>
+
+<footer>
+  © <span id="year"></span> तिखाकुरा | TIKHAKURA
+  <br>नेपाल र विश्वभरका नेपालीका लागि समाचार
+</footer>
+
+<script type="module">
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://diipzwdhpfgwnyobjhcz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kvrVKagu7Nu6E1TNXeUNFA_RDOtVFbx";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const message = document.getElementById("message");
+const articleBox = document.getElementById("article");
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+function showMessage(title, detail) {
+  message.replaceChildren();
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+
+  const description = document.createElement("div");
+  description.textContent = detail;
+
+  message.append(heading, description);
+  message.style.display = "block";
+  articleBox.style.display = "none";
+}
+
+function safeImageUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.href;
+    }
+  } catch (_) {}
+  return "";
+}
+
+async function loadArticle() {
+  const slug = new URLSearchParams(window.location.search).get("slug");
+
+  if (!slug) {
+    showMessage(
+      "समाचारको लिंक उपलब्ध छैन",
+      "समाचार खोल्न मुख्य पृष्ठबाट कुनै प्रकाशित समाचार छान्नुहोस्।"
+    );
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("articles")
+    .select("title_ne, title_en, slug, excerpt, content, cover_image_url, category, published_at")
+    .eq("status", "published")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    showMessage(
+      "समाचार लोड हुन सकेन",
+      "इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।"
+    );
+    return;
+  }
+
+  if (!data) {
+    showMessage(
+      "समाचार भेटिएन",
+      "यो समाचार प्रकाशित भएको छैन वा उपलब्ध छैन।"
+    );
+    return;
+  }
+
+  document.title = (data.title_ne || "समाचार") + " | तिखाकुरा";
+
+  document.getElementById("title").textContent =
+    data.title_ne || data.title_en || "शीर्षक उपलब्ध छैन";
+
+  document.getElementById("category").textContent =
+    data.category || "समाचार";
+
+  const date = data.published_at
+    ? new Date(data.published_at).toLocaleDateString("ne-NP", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      })
+    : "";
+
+  document.getElementById("meta").textContent = date;
+
+  const cover = document.getElementById("cover");
+  const imageUrl = safeImageUrl(data.cover_image_url || "");
+
+  if (imageUrl) {
+    cover.src = imageUrl;
+    cover.style.display = "block";
+    cover.onerror = () => {
+      cover.style.display = "none";
+    };
+  }
+
+  document.getElementById("content").textContent =
+    data.content || data.excerpt || "समाचारको विवरण उपलब्ध छैन।";
+
+  message.style.display = "none";
+  articleBox.style.display = "block";
+}
+
+loadArticle().catch(error => {
+  console.error(error);
+  showMessage("केही समस्या भयो", "कृपया पछि फेरि प्रयास गर्नुहोस्।");
+});
+</script>
+
+</body>
+</html>
