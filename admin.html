@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="ne">
 <head>
@@ -10,29 +9,44 @@
 *{box-sizing:border-box}
 body{font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f3f6fc;color:#102b62;margin:0}
 header{background:#102b62;color:white;padding:20px;text-align:center;border-bottom:5px solid #ed1024}
-main{max-width:760px;margin:25px auto;padding:15px}
+main{max-width:850px;margin:25px auto;padding:15px}
 .card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 18px #ccd4e2;margin-bottom:20px}
 input,textarea,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;font-size:16px}
 input,textarea,select{border:1px solid #ccd4e2}
 textarea{min-height:180px}
 button{background:#1459d9;color:white;border:0;font-weight:bold;cursor:pointer}
 button.secondary{background:#102b62}
+button.danger{background:#c62828}
+button.small{width:auto;padding:9px 13px;font-size:14px}
 .hidden{display:none}
-#msg{overflow-wrap:anywhere}
+#msg,#newsmsg{overflow-wrap:anywhere}
+.article-item{border:1px solid #dce4f4;border-radius:9px;padding:14px;margin:12px 0}
+.article-item h4{margin:0 0 8px;color:#102b62}
+.article-meta{font-size:13px;color:#687080;margin-bottom:8px}
+.article-actions{display:flex;gap:8px;flex-wrap:wrap}
+.article-actions button{flex:1;min-width:100px}
+.status{font-weight:bold}
+.status.published{color:#168044}
+.status.draft{color:#b06b00}
+hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
+@media(max-width:500px){main{padding:10px}.card{padding:16px}.article-actions button{min-width:100%}}
 </style>
 </head>
 <body>
+
 <header>
 <h1>तिखाकुरा | TIKHAKURA</h1>
 <p>Secure Editorial Dashboard</p>
 </header>
+
 <main>
+
 <section class="card" id="loginBox">
 <h2>Editor Login</h2>
 <form id="loginForm">
 <input id="email" type="email" placeholder="Authorized email" required>
 <input id="password" type="password" placeholder="Password" required>
-<button>Login Securely</button>
+<button type="submit">Login Securely</button>
 </form>
 </section>
 
@@ -40,13 +54,17 @@ button.secondary{background:#102b62}
 <h2>News Publishing Dashboard</h2>
 <p id="welcome"></p>
 <button class="secondary" id="logout">Logout</button>
+
 <hr>
-<h3>Create News Article</h3>
+
+<h3 id="formHeading">Create News Article</h3>
+
 <form id="articleForm">
 <input id="title" placeholder="News headline in Nepali" required>
 <input id="titleen" placeholder="English headline (optional)">
 <input id="slug" placeholder="Article URL slug (e.g. nepal-news-today)" required>
 <input id="excerpt" placeholder="Short summary">
+
 <select id="category">
 <option value="national">राष्ट्रिय</option>
 <option value="politics">राजनीति</option>
@@ -58,14 +76,26 @@ button.secondary{background:#102b62}
 <option value="technology">प्रविधि</option>
 <option value="diaspora">प्रवास</option>
 </select>
+
 <textarea id="content" placeholder="Full news article content..." required></textarea>
 <input id="image" type="url" placeholder="Public cover image URL (optional)">
+
 <button type="button" id="draft">Save Draft</button>
 <button type="button" id="publish">Publish Article</button>
+<button type="button" class="secondary hidden" id="cancelEdit">Cancel Editing</button>
 </form>
+
 <p id="newsmsg"></p>
+
+<hr>
+
+<h3>Manage Existing Articles</h3>
+<button type="button" class="secondary" id="refresh">Refresh Articles</button>
+<div id="articleList">Loading articles...</div>
 </section>
+
 <p id="msg"></p>
+
 </main>
 
 <script type="module">
@@ -78,8 +108,10 @@ const supabase=createClient(
 );
 
 const $=id=>document.getElementById(id);
+
 let currentUser=null;
-let currentRole=null;
+let editingId=null;
+let editingPublishedAt=null;
 
 async function checkSession(){
  const {data:{session}}=await supabase.auth.getSession();
@@ -88,54 +120,88 @@ async function checkSession(){
 
 async function authorize(user){
  const {data:profile,error}=await supabase
-  .from('profiles').select('role,display_name')
-  .eq('id',user.id).maybeSingle();
+  .from('profiles')
+  .select('role,display_name')
+  .eq('id',user.id)
+  .maybeSingle();
 
  if(error||!profile||!['admin','editor'].includes(profile.role)){
   await supabase.auth.signOut();
   $('msg').textContent='Access denied: account is not an authorized editor.';
   return;
  }
+
  currentUser=user;
- currentRole=profile.role;
  $('loginBox').classList.add('hidden');
  $('dashboard').classList.remove('hidden');
  $('welcome').textContent='Signed in: '+user.email+' ('+profile.role+')';
  $('msg').textContent='';
+ await loadArticles();
 }
 
 $('loginForm').onsubmit=async e=>{
  e.preventDefault();
  $('msg').textContent='Signing in...';
+
  const {data,error}=await supabase.auth.signInWithPassword({
-  email:$('email').value,password:$('password').value
+  email:$('email').value,
+  password:$('password').value
  });
- if(error){$('msg').textContent=error.message;return;}
+
+ if(error){
+  $('msg').textContent=error.message;
+  return;
+ }
+
  await authorize(data.user);
 };
 
 $('logout').onclick=async()=>{
  await supabase.auth.signOut();
  currentUser=null;
- currentRole=null;
+ resetForm();
  $('dashboard').classList.add('hidden');
  $('loginBox').classList.remove('hidden');
+ $('msg').textContent='You have logged out.';
+};
+
+function resetForm(){
+ editingId=null;
+ editingPublishedAt=null;
+ $('articleForm').reset();
+ $('formHeading').textContent='Create News Article';
+ $('draft').textContent='Save Draft';
+ $('publish').textContent='Publish Article';
+ $('cancelEdit').classList.add('hidden');
+}
+
+$('cancelEdit').onclick=()=>{
+ resetForm();
+ $('newsmsg').textContent='Editing cancelled.';
 };
 
 async function saveArticle(status){
- if(!currentUser){$('newsmsg').textContent='Please log in first.';return;}
+ if(!currentUser){
+  $('newsmsg').textContent='Please log in first.';
+  return;
+ }
+
  const title=$('title').value.trim();
  const slug=$('slug').value.trim().toLowerCase();
  const content=$('content').value.trim();
+
  if(!title||!slug||!content){
   $('newsmsg').textContent='Headline, slug and article content are required.';
   return;
  }
+
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){
   $('newsmsg').textContent='Slug must use lowercase English letters, numbers and hyphens.';
   return;
  }
+
  $('newsmsg').textContent='Saving...';
+
  const article={
   title_ne:title,
   title_en:$('titleen').value.trim()||null,
@@ -146,18 +212,159 @@ async function saveArticle(status){
   category:$('category').value,
   status,
   author_id:currentUser.id,
-  published_at:status==='published'?new Date().toISOString():null
+  published_at:status==='published'
+   ? (editingPublishedAt||new Date().toISOString())
+   : null,
+  updated_at:new Date().toISOString()
  };
- const {error}=await supabase.from('articles').insert(article);
- $('newsmsg').textContent=error?'Error: '+error.message:
-  (status==='draft'?'Draft saved successfully.':'Article published successfully.');
- if(!error)$('articleForm').reset();
+
+ let error;
+
+ if(editingId){
+  const result=await supabase
+   .from('articles')
+   .update(article)
+   .eq('id',editingId);
+  error=result.error;
+ }else{
+  const result=await supabase
+   .from('articles')
+   .insert(article);
+  error=result.error;
+ }
+
+ if(error){
+  $('newsmsg').textContent='Error: '+error.message;
+  return;
+ }
+
+ $('newsmsg').textContent=editingId
+  ? 'Article updated successfully.'
+  : (status==='draft'?'Draft saved successfully.':'Article published successfully.');
+
+ resetForm();
+ await loadArticles();
 }
+
 $('draft').onclick=()=>saveArticle('draft');
 $('publish').onclick=()=>saveArticle('published');
 
+async function loadArticles(){
+ const list=$('articleList');
+ list.textContent='Loading articles...';
+
+ const {data,error}=await supabase
+  .from('articles')
+  .select('id,title_ne,title_en,slug,category,status,published_at,created_at')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  list.textContent='Could not load articles: '+error.message;
+  return;
+ }
+
+ list.replaceChildren();
+
+ if(!data||data.length===0){
+  list.textContent='No articles found.';
+  return;
+ }
+
+ data.forEach(article=>{
+  const item=document.createElement('div');
+  item.className='article-item';
+
+  const heading=document.createElement('h4');
+  heading.textContent=article.title_ne||article.title_en||'Untitled article';
+
+  const meta=document.createElement('div');
+  meta.className='article-meta';
+  meta.textContent='Category: '+(article.category||'—')+' | Slug: '+article.slug;
+
+  const status=document.createElement('div');
+  status.className='article-meta status '+article.status;
+  status.textContent='Status: '+(article.status==='published'?'Published':'Draft');
+
+  const actions=document.createElement('div');
+  actions.className='article-actions';
+
+  const edit=document.createElement('button');
+  edit.className='small secondary';
+  edit.textContent='Edit';
+  edit.onclick=()=>editArticle(article.id);
+
+  const remove=document.createElement('button');
+  remove.className='small danger';
+  remove.textContent='Delete';
+  remove.onclick=()=>deleteArticle(article.id,article.title_ne);
+
+  actions.append(edit,remove);
+  item.append(heading,meta,status,actions);
+  list.append(item);
+ });
+}
+
+async function editArticle(id){
+ $('newsmsg').textContent='Loading article...';
+
+ const {data,error}=await supabase
+  .from('articles')
+  .select('*')
+  .eq('id',id)
+  .maybeSingle();
+
+ if(error||!data){
+  $('newsmsg').textContent='Could not open article: '+(error?.message||'Not found');
+  return;
+ }
+
+ editingId=data.id;
+ editingPublishedAt=data.published_at;
+
+ $('title').value=data.title_ne||'';
+ $('titleen').value=data.title_en||'';
+ $('slug').value=data.slug||'';
+ $('excerpt').value=data.excerpt||'';
+ $('content').value=data.content||'';
+ $('image').value=data.cover_image_url||'';
+ $('category').value=data.category||'national';
+
+ $('formHeading').textContent='Edit Existing Article';
+ $('draft').textContent='Save Changes as Draft';
+ $('publish').textContent='Update & Publish';
+ $('cancelEdit').classList.remove('hidden');
+
+ $('newsmsg').textContent='Editing: '+(data.title_ne||data.slug);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function deleteArticle(id,title){
+ if(!confirm('Delete this article permanently? This cannot be undone.'))return;
+
+ $('newsmsg').textContent='Deleting...';
+
+ const {error}=await supabase
+  .from('articles')
+  .delete()
+  .eq('id',id);
+
+ if(error){
+  $('newsmsg').textContent='Delete failed: '+error.message;
+  return;
+ }
+
+ if(editingId===id)resetForm();
+
+ $('newsmsg').textContent='Article deleted.';
+ await loadArticles();
+}
+
+$('refresh').onclick=loadArticles;
+
 supabase.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'){
+  currentUser=null;
+  resetForm();
   $('dashboard').classList.add('hidden');
   $('loginBox').classList.remove('hidden');
  }
@@ -165,5 +372,6 @@ supabase.auth.onAuthStateChange((event,session)=>{
 
 checkSession();
 </script>
+
 </body>
 </html>
