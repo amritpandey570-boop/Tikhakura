@@ -16,7 +16,7 @@ header{
  background:#102b62;color:white;padding:20px;
  text-align:center;border-bottom:5px solid #ed1024
 }
-main{max-width:850px;margin:25px auto;padding:15px}
+main{max-width:900px;margin:25px auto;padding:15px}
 .card{
  background:white;padding:22px;border-radius:12px;
  box-shadow:0 3px 18px #ccd4e2;margin-bottom:20px
@@ -26,17 +26,18 @@ input,textarea,select,button{
  border-radius:7px;font-size:16px
 }
 input,textarea,select{border:1px solid #ccd4e2}
-textarea{min-height:180px}
+textarea{min-height:150px}
 button{
  background:#1459d9;color:white;border:0;
  font-weight:bold;cursor:pointer
 }
 button.secondary{background:#102b62}
 button.danger{background:#c62828}
+button.success{background:#168044}
 button:disabled{opacity:.6;cursor:not-allowed}
 button.small{width:auto;padding:9px 13px;font-size:14px}
 .hidden{display:none}
-#msg,#newsmsg,#uploadMsg{overflow-wrap:anywhere}
+#msg,#newsmsg,#uploadMsg,#adMsg,#adUploadMsg{overflow-wrap:anywhere}
 .article-item{
  border:1px solid #dce4f4;border-radius:9px;
  padding:14px;margin:12px 0
@@ -46,19 +47,32 @@ button.small{width:auto;padding:9px 13px;font-size:14px}
 .article-actions{display:flex;gap:8px;flex-wrap:wrap}
 .article-actions button{flex:1;min-width:100px}
 .status{font-weight:bold}
-.status.published{color:#168044}
-.status.draft{color:#b06b00}
+.status.published,.status.active{color:#168044}
+.status.draft,.status.inactive{color:#b06b00}
 hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
 .upload-box{
  background:#f3f6fc;border:1px dashed #1459d9;
  border-radius:9px;padding:14px;margin:12px 0
 }
 .upload-box p{font-size:14px;color:#687080}
-#uploadMsg{font-size:14px}
+.message{font-size:14px;overflow-wrap:anywhere}
+.ad-item{
+ border:1px solid #dce4f4;border-radius:10px;
+ padding:14px;margin:12px 0
+}
+.ad-item img{
+ width:100%;max-height:190px;object-fit:contain;
+ background:#f3f6fc;border-radius:8px
+}
+.ad-item h4{margin:10px 0}
+.ad-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ad-actions button{flex:1;min-width:100px}
+label{display:block;font-weight:bold;margin-top:10px}
+.hint{font-size:13px;color:#687080}
 @media(max-width:500px){
  main{padding:10px}
  .card{padding:16px}
- .article-actions button{min-width:100%}
+ .article-actions button,.ad-actions button{min-width:100%}
 }
 </style>
 </head>
@@ -83,22 +97,21 @@ hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
 
 <section class="card hidden" id="dashboard">
 
-<h2>News Publishing Dashboard</h2>
+<h2>News & Advertisement Dashboard</h2>
 <p id="welcome"></p>
 <button class="secondary" id="logout" type="button">Logout</button>
 
 <hr>
+
+<h2>📰 News Publishing</h2>
 
 <h3 id="formHeading">Create News Article</h3>
 
 <form id="articleForm">
 
 <input id="title" placeholder="News headline in Nepali" required>
-
 <input id="titleen" placeholder="English headline (optional)">
-
 <input id="slug" placeholder="Article URL slug (e.g. nepal-news-today)" required>
-
 <input id="excerpt" placeholder="Short summary">
 
 <select id="category">
@@ -116,50 +129,88 @@ hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
 <textarea id="content" placeholder="Full news article content..." required></textarea>
 
 <div class="upload-box">
-<h3>Upload Cover Photo</h3>
-<p>Select a photo directly from your phone. Maximum size: 5 MB. Supported formats: JPG, PNG, WEBP and GIF.</p>
-
-<input
- id="coverFile"
- type="file"
- accept="image/jpeg,image/png,image/webp,image/gif"
->
-
-<button type="button" id="uploadImage">
-Upload Photo to TIKHAKURA
-</button>
-
-<p id="uploadMsg"></p>
+<h3>Upload News Cover Photo</h3>
+<p>Select a photo from your phone. Maximum 5 MB. JPG, PNG, WEBP and GIF.</p>
+<input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<button type="button" id="uploadImage">Upload News Photo</button>
+<p id="uploadMsg" class="message"></p>
 </div>
 
 <label for="image">Cover Image URL</label>
 <input id="image" type="url" placeholder="Uploaded image URL appears here">
 
 <button type="button" id="draft">Save Draft</button>
-
 <button type="button" id="publish">Publish Article</button>
-
-<button type="button" class="secondary hidden" id="cancelEdit">
-Cancel Editing
-</button>
+<button type="button" class="secondary hidden" id="cancelEdit">Cancel Editing</button>
 
 </form>
 
-<p id="newsmsg"></p>
+<p id="newsmsg" class="message"></p>
 
 <hr>
 
 <h3>Manage Existing Articles</h3>
-
-<button type="button" class="secondary" id="refresh">
-Refresh Articles
-</button>
-
+<button type="button" class="secondary" id="refresh">Refresh Articles</button>
 <div id="articleList">Loading articles...</div>
+
+<hr>
+
+<h2>📢 Advertisement Manager</h2>
+<p>Manage business advertisements displayed on TIKHAKURA.</p>
+
+<h3 id="adFormHeading">Add New Advertisement</h3>
+
+<form id="adForm">
+
+<input id="advertiserName" placeholder="Advertiser / Business name" required>
+
+<input id="adTitle" placeholder="Advertisement headline" required>
+
+<textarea id="adDescription" placeholder="Advertisement description or promotional message"></textarea>
+
+<label for="adClickUrl">Advertisement destination link</label>
+<input id="adClickUrl" type="url" placeholder="https://example.com or https://wa.me/977...">
+
+<div class="upload-box">
+<h3>Advertisement Image</h3>
+<p>Select an advertisement banner or image from your phone. Maximum 5 MB.</p>
+<input id="adFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<button type="button" id="uploadAdImage">Upload Advertisement Image</button>
+<p id="adUploadMsg" class="message"></p>
+</div>
+
+<label for="adImageUrl">Advertisement Image URL</label>
+<input id="adImageUrl" type="url" placeholder="Uploaded image URL appears here">
+
+<label for="adStart">Advertisement Start Date (optional)</label>
+<input id="adStart" type="datetime-local">
+
+<label for="adEnd">Advertisement End Date (optional)</label>
+<input id="adEnd" type="datetime-local">
+
+<label>
+<input id="adActive" type="checkbox" checked style="width:auto">
+ Activate advertisement
+</label>
+
+<p class="hint">If dates are empty, the advertisement has no scheduled date limit. An active advertisement can be shown publicly.</p>
+
+<button type="button" id="saveAd">Save Advertisement</button>
+<button type="button" class="secondary hidden" id="cancelAdEdit">Cancel Editing</button>
+
+</form>
+
+<p id="adMsg" class="message"></p>
+
+<hr>
+
+<h3>Existing Advertisements</h3>
+<button type="button" class="secondary" id="refreshAds">Refresh Advertisements</button>
+<div id="adList">Loading advertisements...</div>
 
 </section>
 
-<p id="msg"></p>
+<p id="msg" class="message"></p>
 
 </main>
 
@@ -178,10 +229,50 @@ const $=id=>document.getElementById(id);
 let currentUser=null;
 let editingId=null;
 let editingPublishedAt=null;
+let editingAdId=null;
+
+const allowedTypes=[
+'image/jpeg','image/png','image/webp','image/gif'
+];
+
+const extensions={
+'image/jpeg':'jpg',
+'image/png':'png',
+'image/webp':'webp',
+'image/gif':'gif'
+};
+
+function validUrl(value){
+ if(!value)return true;
+ try{
+  const u=new URL(value);
+  return ['http:','https:'].includes(u.protocol);
+ }catch{
+  return false;
+ }
+}
+
+function dateForInput(value){
+ if(!value)return '';
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return '';
+ const offset=d.getTimezoneOffset();
+ return new Date(d.getTime()-offset*60000)
+  .toISOString().slice(0,16);
+}
+
+function safeText(tag,text,className){
+ const el=document.createElement(tag);
+ el.textContent=text||'';
+ if(className)el.className=className;
+ return el;
+}
+
+// LOGIN AND ACCESS CONTROL
 
 async function checkSession(){
  const {data:{session}}=await supabase.auth.getSession();
- if(session) await authorize(session.user);
+ if(session)await authorize(session.user);
 }
 
 async function authorize(user){
@@ -206,11 +297,10 @@ async function authorize(user){
  $('welcome').textContent='Signed in: '+user.email+' ('+profile.role+')';
  $('msg').textContent='';
 
- await loadArticles();
+ await Promise.all([loadArticles(),loadAds()]);
 }
 
 $('loginForm').onsubmit=async e=>{
-
  e.preventDefault();
 
  $('msg').textContent='Signing in...';
@@ -229,96 +319,67 @@ $('loginForm').onsubmit=async e=>{
 };
 
 $('logout').onclick=async()=>{
-
  await supabase.auth.signOut();
-
  currentUser=null;
-
  resetForm();
-
+ resetAdForm();
  $('dashboard').classList.add('hidden');
  $('loginBox').classList.remove('hidden');
-
  $('msg').textContent='You have logged out.';
 };
 
 function resetForm(){
-
  editingId=null;
  editingPublishedAt=null;
-
  $('articleForm').reset();
-
  $('formHeading').textContent='Create News Article';
  $('draft').textContent='Save Draft';
  $('publish').textContent='Publish Article';
-
  $('cancelEdit').classList.add('hidden');
  $('uploadMsg').textContent='';
 }
 
 $('cancelEdit').onclick=()=>{
-
  resetForm();
-
  $('newsmsg').textContent='Editing cancelled.';
 };
 
-// DIRECT PHOTO UPLOAD
+// SHARED IMAGE UPLOAD
 
-async function uploadCoverImage(){
+async function uploadImage(file,inputId,messageId,buttonId,prefix){
 
  if(!currentUser){
-  $('uploadMsg').textContent='Please log in first.';
+  $(messageId).textContent='Please log in first.';
   return;
  }
-
- const file=$('coverFile').files[0];
 
  if(!file){
-  $('uploadMsg').textContent='Please select a photo first.';
+  $(messageId).textContent='Please select an image first.';
   return;
  }
 
- const allowedTypes=[
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif'
- ];
-
  if(!allowedTypes.includes(file.type)){
-  $('uploadMsg').textContent='Unsupported image format. Use JPG, PNG, WEBP or GIF.';
+  $(messageId).textContent='Use JPG, PNG, WEBP or GIF.';
   return;
  }
 
  if(file.size>5*1024*1024){
-  $('uploadMsg').textContent='Photo is too large. Maximum allowed size is 5 MB.';
+  $(messageId).textContent='Image is too large. Maximum size is 5 MB.';
   return;
  }
 
- const extensions={
-  'image/jpeg':'jpg',
-  'image/png':'png',
-  'image/webp':'webp',
-  'image/gif':'gif'
- };
-
- const extension=extensions[file.type];
-
  const filePath=
-  currentUser.id+'/'+Date.now()+'-'+
-  Math.random().toString(36).slice(2)+'.'+extension;
+  currentUser.id+'/'+prefix+'-'+Date.now()+'-'+
+  Math.random().toString(36).slice(2)+'.'+extensions[file.type];
 
- const uploadButton=$('uploadImage');
+ const button=$(buttonId);
+ const oldText=button.textContent;
 
- uploadButton.disabled=true;
- uploadButton.textContent='Uploading...';
-
- $('uploadMsg').textContent='Please wait. Uploading your photo...';
+ button.disabled=true;
+ button.textContent='Uploading...';
+ $(messageId).textContent='Uploading image. Please wait...';
 
  try{
-
   const {data,error}=await supabase.storage
    .from('article-images')
    .upload(filePath,file,{
@@ -328,7 +389,7 @@ async function uploadCoverImage(){
    });
 
   if(error){
-   $('uploadMsg').textContent='Upload failed: '+error.message;
+   $(messageId).textContent='Upload failed: '+error.message;
    return;
   }
 
@@ -337,30 +398,36 @@ async function uploadCoverImage(){
    .getPublicUrl(data.path);
 
   if(!publicData?.publicUrl){
-   $('uploadMsg').textContent='Upload completed, but image URL could not be generated.';
+   $(messageId).textContent='Could not generate public image URL.';
    return;
   }
 
-  $('image').value=publicData.publicUrl;
-
-  $('uploadMsg').textContent='Photo uploaded successfully! Image URL added to the article form.';
+  $(inputId).value=publicData.publicUrl;
+  $(messageId).textContent='Image uploaded successfully!';
 
  }catch(error){
-
-  $('uploadMsg').textContent='Upload error: '+error.message;
-
+  $(messageId).textContent='Upload error: '+error.message;
  }finally{
-
-  uploadButton.disabled=false;
-  uploadButton.textContent='Upload Photo to TIKHAKURA';
-
+  button.disabled=false;
+  button.textContent=oldText;
  }
-
 }
 
-$('uploadImage').onclick=uploadCoverImage;
+$('uploadImage').onclick=()=>{
+ uploadImage(
+  $('coverFile').files[0],
+  'image','uploadMsg','uploadImage','news'
+ );
+};
 
-// SAVE ARTICLE
+$('uploadAdImage').onclick=()=>{
+ uploadImage(
+  $('adFile').files[0],
+  'adImageUrl','adUploadMsg','uploadAdImage','ads'
+ );
+};
+
+// SAVE NEWS ARTICLE
 
 async function saveArticle(status){
 
@@ -374,7 +441,7 @@ async function saveArticle(status){
  const content=$('content').value.trim();
 
  if(!title||!slug||!content){
-  $('newsmsg').textContent='Headline, slug and article content are required.';
+  $('newsmsg').textContent='Headline, slug and content are required.';
   return;
  }
 
@@ -385,22 +452,14 @@ async function saveArticle(status){
 
  const imageUrl=$('image').value.trim();
 
- if(imageUrl){
-  try{
-   const parsed=new URL(imageUrl);
-   if(!['http:','https:'].includes(parsed.protocol)){
-    throw new Error('Invalid protocol');
-   }
-  }catch{
-   $('newsmsg').textContent='Please enter a valid public image URL.';
-   return;
-  }
+ if(!validUrl(imageUrl)){
+  $('newsmsg').textContent='Please enter a valid public image URL.';
+  return;
  }
 
- $('newsmsg').textContent='Saving...';
+ $('newsmsg').textContent='Saving article...';
 
  const article={
-
   title_ne:title,
   title_en:$('titleen').value.trim()||null,
   slug:slug,
@@ -410,34 +469,25 @@ async function saveArticle(status){
   category:$('category').value,
   status:status,
   author_id:currentUser.id,
-
   published_at:status==='published'
    ? (editingPublishedAt||new Date().toISOString())
    : null,
-
   updated_at:new Date().toISOString()
-
  };
 
  let error;
 
  if(editingId){
-
   const result=await supabase
    .from('articles')
    .update(article)
    .eq('id',editingId);
-
   error=result.error;
-
  }else{
-
   const result=await supabase
    .from('articles')
    .insert(article);
-
   error=result.error;
-
  }
 
  if(error){
@@ -446,26 +496,21 @@ async function saveArticle(status){
  }
 
  $('newsmsg').textContent=editingId
-  ? 'Article updated successfully.'
-  : (status==='draft'
-     ? 'Draft saved successfully.'
-     : 'Article published successfully.');
+  ?'Article updated successfully.'
+  :(status==='draft'?'Draft saved successfully.':'Article published successfully.');
 
  resetForm();
-
  await loadArticles();
 }
 
 $('draft').onclick=()=>saveArticle('draft');
-
 $('publish').onclick=()=>saveArticle('published');
 
-// LOAD ARTICLES
+// LOAD NEWS ARTICLES
 
 async function loadArticles(){
 
  const list=$('articleList');
-
  list.textContent='Loading articles...';
 
  const {data,error}=await supabase
@@ -490,16 +535,11 @@ async function loadArticles(){
   const item=document.createElement('div');
   item.className='article-item';
 
-  const heading=document.createElement('h4');
-  heading.textContent=article.title_ne||article.title_en||'Untitled article';
-
-  const meta=document.createElement('div');
-  meta.className='article-meta';
-  meta.textContent='Category: '+(article.category||'—')+' | Slug: '+article.slug;
-
-  const status=document.createElement('div');
-  status.className='article-meta status '+article.status;
-  status.textContent='Status: '+(article.status==='published'?'Published':'Draft');
+  item.append(
+   safeText('h4',article.title_ne||article.title_en||'Untitled article'),
+   safeText('div','Category: '+(article.category||'—')+' | Slug: '+article.slug,'article-meta'),
+   safeText('div','Status: '+(article.status==='published'?'Published':'Draft'),'article-meta status '+article.status)
+  );
 
   const actions=document.createElement('div');
   actions.className='article-actions';
@@ -515,15 +555,12 @@ async function loadArticles(){
   remove.onclick=()=>deleteArticle(article.id,article.title_ne);
 
   actions.append(edit,remove);
-  item.append(heading,meta,status,actions);
-
+  item.append(actions);
   list.append(item);
-
  });
-
 }
 
-// EDIT ARTICLE
+// EDIT NEWS
 
 async function editArticle(id){
 
@@ -554,15 +591,13 @@ async function editArticle(id){
  $('formHeading').textContent='Edit Existing Article';
  $('draft').textContent='Save Changes as Draft';
  $('publish').textContent='Update & Publish';
-
  $('cancelEdit').classList.remove('hidden');
-
  $('newsmsg').textContent='Editing: '+(data.title_ne||data.slug);
 
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-// DELETE ARTICLE
+// DELETE NEWS
 
 async function deleteArticle(id,title){
 
@@ -583,23 +618,307 @@ async function deleteArticle(id,title){
  if(editingId===id)resetForm();
 
  $('newsmsg').textContent='Article deleted.';
-
  await loadArticles();
 }
 
 $('refresh').onclick=loadArticles;
+
+// ADVERTISEMENT MANAGER
+
+function resetAdForm(){
+
+ editingAdId=null;
+ $('adForm').reset();
+ $('adActive').checked=true;
+ $('adFormHeading').textContent='Add New Advertisement';
+ $('saveAd').textContent='Save Advertisement';
+ $('cancelAdEdit').classList.add('hidden');
+ $('adUploadMsg').textContent='';
+}
+
+$('cancelAdEdit').onclick=()=>{
+ resetAdForm();
+ $('adMsg').textContent='Advertisement editing cancelled.';
+};
+
+async function saveAdvertisement(){
+
+ if(!currentUser){
+  $('adMsg').textContent='Please log in first.';
+  return;
+ }
+
+ const advertiser=$('advertiserName').value.trim();
+ const title=$('adTitle').value.trim();
+ const imageUrl=$('adImageUrl').value.trim();
+ const clickUrl=$('adClickUrl').value.trim();
+
+ if(!advertiser||!title){
+  $('adMsg').textContent='Business name and advertisement headline are required.';
+  return;
+ }
+
+ if(!validUrl(imageUrl)||!validUrl(clickUrl)){
+  $('adMsg').textContent='Please enter valid HTTP or HTTPS links.';
+  return;
+ }
+
+ const startValue=$('adStart').value;
+ const endValue=$('adEnd').value;
+
+ const startDate=startValue?new Date(startValue):null;
+ const endDate=endValue?new Date(endValue):null;
+
+ if(startDate&&Number.isNaN(startDate.getTime())){
+  $('adMsg').textContent='Invalid start date.';
+  return;
+ }
+
+ if(endDate&&Number.isNaN(endDate.getTime())){
+  $('adMsg').textContent='Invalid end date.';
+  return;
+ }
+
+ if(startDate&&endDate&&endDate<=startDate){
+  $('adMsg').textContent='End date must be after start date.';
+  return;
+ }
+
+ $('saveAd').disabled=true;
+ $('adMsg').textContent='Saving advertisement...';
+
+ const ad={
+  advertiser_name:advertiser,
+  title:title,
+  description:$('adDescription').value.trim()||null,
+  image_url:imageUrl||null,
+  click_url:clickUrl||null,
+  active:$('adActive').checked,
+  starts_at:startDate?startDate.toISOString():null,
+  ends_at:endDate?endDate.toISOString():null,
+  updated_at:new Date().toISOString()
+ };
+
+ let error;
+
+ try{
+
+  if(editingAdId){
+
+   const result=await supabase
+    .from('advertisements')
+    .update(ad)
+    .eq('id',editingAdId);
+
+   error=result.error;
+
+  }else{
+
+   ad.created_by=currentUser.id;
+
+   const result=await supabase
+    .from('advertisements')
+    .insert(ad);
+
+   error=result.error;
+  }
+
+  if(error){
+   $('adMsg').textContent='Advertisement error: '+error.message;
+   return;
+  }
+
+  $('adMsg').textContent=editingAdId
+   ?'Advertisement updated successfully.'
+   :'Advertisement added successfully.';
+
+  resetAdForm();
+  await loadAds();
+
+ }catch(error){
+
+  $('adMsg').textContent='Error: '+error.message;
+
+ }finally{
+
+  $('saveAd').disabled=false;
+
+ }
+}
+
+$('saveAd').onclick=saveAdvertisement;
+
+// LOAD ADVERTISEMENTS
+
+async function loadAds(){
+
+ const list=$('adList');
+ list.textContent='Loading advertisements...';
+
+ const {data,error}=await supabase
+  .from('advertisements')
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  list.textContent='Could not load advertisements: '+error.message;
+  return;
+ }
+
+ list.replaceChildren();
+
+ if(!data||data.length===0){
+  list.textContent='No advertisements yet. Add your first advertisement above.';
+  return;
+ }
+
+ data.forEach(ad=>{
+
+  const item=document.createElement('div');
+  item.className='ad-item';
+
+  if(ad.image_url){
+   const img=document.createElement('img');
+   img.src=ad.image_url;
+   img.alt=ad.title||'Advertisement';
+   img.loading='lazy';
+   item.append(img);
+  }
+
+  item.append(
+   safeText('h4',ad.title||'Untitled advertisement'),
+   safeText('div','Business: '+(ad.advertiser_name||'—'),'article-meta'),
+   safeText('div',ad.description||'','article-meta'),
+   safeText('div','Status: '+(ad.active?'Active':'Inactive'),'article-meta status '+(ad.active?'active':'inactive')),
+   safeText('div','Starts: '+(ad.starts_at?new Date(ad.starts_at).toLocaleString():'No start date'),'article-meta'),
+   safeText('div','Ends: '+(ad.ends_at?new Date(ad.ends_at).toLocaleString():'No end date'),'article-meta')
+  );
+
+  const actions=document.createElement('div');
+  actions.className='ad-actions';
+
+  const edit=document.createElement('button');
+  edit.className='small secondary';
+  edit.textContent='Edit';
+  edit.onclick=()=>editAdvertisement(ad.id);
+
+  const toggle=document.createElement('button');
+  toggle.className='small success';
+  toggle.textContent=ad.active?'Deactivate':'Activate';
+  toggle.onclick=()=>toggleAdvertisement(ad.id,!ad.active);
+
+  const remove=document.createElement('button');
+  remove.className='small danger';
+  remove.textContent='Delete';
+  remove.onclick=()=>deleteAdvertisement(ad.id,ad.title);
+
+  actions.append(edit,toggle,remove);
+  item.append(actions);
+  list.append(item);
+ });
+}
+
+// EDIT ADVERTISEMENT
+
+async function editAdvertisement(id){
+
+ $('adMsg').textContent='Loading advertisement...';
+
+ const {data,error}=await supabase
+  .from('advertisements')
+  .select('*')
+  .eq('id',id)
+  .maybeSingle();
+
+ if(error||!data){
+  $('adMsg').textContent='Could not open advertisement: '+(error?.message||'Not found');
+  return;
+ }
+
+ editingAdId=data.id;
+
+ $('advertiserName').value=data.advertiser_name||'';
+ $('adTitle').value=data.title||'';
+ $('adDescription').value=data.description||'';
+ $('adImageUrl').value=data.image_url||'';
+ $('adClickUrl').value=data.click_url||'';
+ $('adStart').value=dateForInput(data.starts_at);
+ $('adEnd').value=dateForInput(data.ends_at);
+ $('adActive').checked=!!data.active;
+
+ $('adFormHeading').textContent='Edit Advertisement';
+ $('saveAd').textContent='Update Advertisement';
+ $('cancelAdEdit').classList.remove('hidden');
+
+ $('adMsg').textContent='Editing: '+data.title;
+
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ACTIVATE OR DEACTIVATE AD
+
+async function toggleAdvertisement(id,active){
+
+ $('adMsg').textContent='Updating advertisement...';
+
+ const {error}=await supabase
+  .from('advertisements')
+  .update({
+   active:active,
+   updated_at:new Date().toISOString()
+  })
+  .eq('id',id);
+
+ if(error){
+  $('adMsg').textContent='Could not update status: '+error.message;
+  return;
+ }
+
+ $('adMsg').textContent=active
+  ?'Advertisement activated.'
+  :'Advertisement deactivated.';
+
+ await loadAds();
+}
+
+// DELETE ADVERTISEMENT
+
+async function deleteAdvertisement(id,title){
+
+ if(!confirm('Delete advertisement "'+(title||'')+'"? This cannot be undone.'))return;
+
+ $('adMsg').textContent='Deleting advertisement...';
+
+ const {error}=await supabase
+  .from('advertisements')
+  .delete()
+  .eq('id',id);
+
+ if(error){
+  $('adMsg').textContent='Delete failed: '+error.message;
+  return;
+ }
+
+ if(editingAdId===id)resetAdForm();
+
+ $('adMsg').textContent='Advertisement deleted.';
+ await loadAds();
+}
+
+$('refreshAds').onclick=loadAds;
+
+// AUTH STATE
 
 supabase.auth.onAuthStateChange((event,session)=>{
 
  if(event==='SIGNED_OUT'){
 
   currentUser=null;
-
   resetForm();
+  resetAdForm();
 
   $('dashboard').classList.add('hidden');
   $('loginBox').classList.remove('hidden');
-
  }
 
 });
