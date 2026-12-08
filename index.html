@@ -90,18 +90,20 @@ button{font:inherit;cursor:pointer}
 .ad-dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
 .ad-dot{width:8px;height:8px;background:#b8c4d8;border-radius:50%;transition:.3s}
 .ad-dot.active{background:#ed1024;transform:scale(1.25)}
-.ad-slide.ad-image-slide{padding:0;position:relative;min-height:165px}
+.ad-slide.ad-image-slide{padding:0;position:relative;min-height:165px;overflow:hidden}
 .ad-image-slide img{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;opacity:.38;
 }
 .ad-image-slide .ad-copy{
   position:relative;z-index:1;padding:24px 18px;width:100%;
-  background:linear-gradient(90deg,#102b62d9,#102b6240);
+  background:linear-gradient(90deg,#102b62e8,#102b6240);
 }
 .ad-business{font-size:11px;font-weight:800;letter-spacing:.3px;margin-bottom:5px}
 .ad-slide.ad-image-slide h2{font-size:clamp(18px,4vw,27px)}
+.ad-dots:empty{display:none}
 .ad-empty{font-size:14px;opacity:.9}
+.ad-slide a{position:relative;z-index:2}
 @keyframes adFade{
   from{opacity:0;transform:translateY(8px)}
   to{opacity:1;transform:translateY(0)}
@@ -153,7 +155,7 @@ main{padding-bottom:35px}
 
 /* CATEGORY SECTIONS */
 .category-block{margin-top:24px}
-.category-block .news-grid{grid-template-columns:repeat(3,minmax(0,1fr)}
+.category-block .news-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 /* SERVICES */
 .services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -292,38 +294,19 @@ footer p{margin:5px}
     </div>
   </section>
 
-  <!-- DATABASE-POWERED ADVERTISEMENT SLIDER -->
   <section class="ad-section" aria-label="विज्ञापन">
     <div class="ad-label">विज्ञापन</div>
-
     <div class="ad-slider" id="adSlider" aria-live="polite">
       <div class="ad-slide active">
         <h2>हजुरको प्रचार सामग्री यहाँ रहनेछ</h2>
         <p>आफ्नो व्यवसाय, सेवा वा उत्पादन हजारौँ पाठकसमक्ष चिनाउनुहोस्।</p>
-        <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
+        <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
           विज्ञापनका लागि सम्पर्क गर्नुहोस्
         </a>
       </div>
-      <div class="ad-slide">
-        <h2>आफ्नो व्यवसायलाई चिनाउनुहोस्</h2>
-        <p>तिखाकुरामा डिजिटल विज्ञापन राखेर आफ्नो ग्राहकसम्म पुग्नुहोस्।</p>
-        <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
-          WhatsApp मार्फत सम्पर्क
-        </a>
-      </div>
-      <div class="ad-slide">
-        <h2>तिखाकुरामा विज्ञापन गर्नुहोस्</h2>
-        <p>विज्ञापन तथा प्रचार सामग्रीका लागि सम्पर्क नं. 009779867524304</p>
-        <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
-          विज्ञापन बुक गर्नुहोस्
-        </a>
-      </div>
     </div>
-
     <div class="ad-dots" id="adDots" aria-hidden="true">
       <span class="ad-dot active"></span>
-      <span class="ad-dot"></span>
-      <span class="ad-dot"></span>
     </div>
   </section>
 
@@ -453,7 +436,6 @@ function safeHttpUrl(value) {
 }
 
 /* ADVERTISEMENT SLIDER */
-
 const adSlider=document.getElementById("adSlider");
 const adDots=document.getElementById("adDots");
 let adTimer=null;
@@ -477,11 +459,19 @@ function showAdSlide(index){
 }
 
 function startAdSlider(){
-  if(adTimer)clearInterval(adTimer);
+  if(adTimer){
+    clearInterval(adTimer);
+    adTimer=null;
+  }
 
   const slides=adSlider.querySelectorAll(".ad-slide");
 
-  if(slides.length<=1)return;
+  if(slides.length<=1){
+    adDots.style.display="none";
+    return;
+  }
+
+  adDots.style.display="flex";
 
   adTimer=setInterval(()=>{
     showAdSlide(adCurrent+1);
@@ -493,21 +483,21 @@ function showDefaultAds(){
     <div class="ad-slide active">
       <h2>हजुरको प्रचार सामग्री यहाँ रहनेछ</h2>
       <p>आफ्नो व्यवसाय, सेवा वा उत्पादन हजारौँ पाठकसमक्ष चिनाउनुहोस्।</p>
-      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
+      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
         विज्ञापनका लागि सम्पर्क गर्नुहोस्
       </a>
     </div>
     <div class="ad-slide">
       <h2>आफ्नो व्यवसायलाई चिनाउनुहोस्</h2>
       <p>तिखाकुरामा डिजिटल विज्ञापन राखेर आफ्नो ग्राहकसम्म पुग्नुहोस्।</p>
-      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
+      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
         WhatsApp मार्फत सम्पर्क
       </a>
     </div>
     <div class="ad-slide">
       <h2>तिखाकुरामा विज्ञापन गर्नुहोस्</h2>
       <p>विज्ञापन तथा प्रचार सामग्रीका लागि सम्पर्क नं. 009779867524304</p>
-      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
+      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
         विज्ञापन बुक गर्नुहोस्
       </a>
     </div>
@@ -524,48 +514,53 @@ function showDefaultAds(){
 }
 
 function renderAdvertisements(ads){
-
   if(!ads||!ads.length){
     showDefaultAds();
     return;
   }
 
   adSlider.innerHTML="";
-
   adDots.innerHTML="";
 
   ads.forEach((ad,index)=>{
-
     const title=escapeHTML(ad.title||"विज्ञापन");
     const description=escapeHTML(ad.description||"");
     const business=escapeHTML(ad.advertiser_name||"");
     const image=safeHttpUrl(ad.image_url);
     const click=safeHttpUrl(ad.click_url);
 
-    const content=`
-      ${image?`<img src="${escapeHTML(image)}" alt="${title}" loading="lazy">`:""}
-      <div class="ad-copy">
-        <div class="ad-business">${business}</div>
-        <h2>${title}</h2>
-        ${description?`<p>${description}</p>`:""}
-        ${click?`<a class="ad-contact" href="${escapeHTML(click)}" target="_blank" rel="noopener noreferrer">थप जानकारी लिनुहोस् →</a>`:""}
-      </div>
-    `;
+    const slide=document.createElement("div");
+    slide.className="ad-slide"+(image?" ad-image-slide":"")+(index===0?" active":"");
 
-    let slide;
+    const advertiser=business
+      ? `<div class="ad-business">${business}</div>`
+      : "";
+
+    const descriptionHTML=description
+      ? `<p>${description}</p>`
+      : "";
+
+    const buttonHTML=click
+      ? `<a class="ad-contact" href="${escapeHTML(click)}" target="_blank" rel="noopener noreferrer">थप जानकारी लिनुहोस् →</a>`
+      : "";
 
     if(image){
-      slide=document.createElement("div");
-      slide.className="ad-slide ad-image-slide"+(index===0?" active":"");
-      slide.innerHTML=content;
+      const imageHTML=`
+        <img src="${escapeHTML(image)}" alt="${title}" loading="lazy">
+        <div class="ad-copy">
+          ${advertiser}
+          <h2>${title}</h2>
+          ${descriptionHTML}
+          ${buttonHTML}
+        </div>
+      `;
+      slide.innerHTML=imageHTML;
     }else{
-      slide=document.createElement("div");
-      slide.className="ad-slide"+(index===0?" active":"");
       slide.innerHTML=`
-        <div class="ad-business">${business}</div>
+        ${advertiser}
         <h2>${title}</h2>
-        ${description?`<p>${description}</p>`:""}
-        ${click?`<a class="ad-contact" href="${escapeHTML(click)}" target="_blank" rel="noopener noreferrer">थप जानकारी लिनुहोस् →</a>`:""}
+        ${descriptionHTML}
+        ${buttonHTML}
       `;
     }
 
@@ -581,29 +576,19 @@ function renderAdvertisements(ads){
 }
 
 async function loadAdvertisements(){
-
   try{
-
-    const now=new Date().toISOString();
-
     const {data,error}=await db
       .from("advertisements")
-      .select("id,title,description,image_url,click_url,advertiser_name,active,starts_at,ends_at")
+      .select("id,title,description,image_url,click_url,advertiser_name")
       .eq("active",true)
-      .or("starts_at.is.null,starts_at.lte."+now)
-      .or("ends_at.is.null,ends_at.gte."+now)
       .order("created_at",{ascending:false});
 
     if(error)throw error;
 
     renderAdvertisements(data||[]);
-
   }catch(error){
-
     console.error("Advertisement loading error:",error);
-
     showDefaultAds();
-
   }
 }
 
@@ -673,13 +658,11 @@ function emptyCategory(message) {
 
 /* LOAD NEWS */
 async function loadNews() {
-
   const featuredBox = document.getElementById("featuredNews");
   const latestBox = document.getElementById("latestNews");
   const breakingBox = document.getElementById("breakingList");
 
   try {
-
     const { data, error } = await db
       .from("articles")
       .select("title_ne,title_en,slug,excerpt,content,cover_image_url,category,status,published_at")
@@ -740,7 +723,6 @@ async function loadNews() {
     ];
 
     sections.forEach(section => {
-
       const matching = articles.filter(article =>
         article.category === section.category && !used.has(article.slug)
       ).slice(0,2);
@@ -753,7 +735,6 @@ async function loadNews() {
     });
 
   } catch (error) {
-
     console.error("TIKHAKURA news loading error:", error);
 
     featuredBox.innerHTML = emptyCategory("समाचार लोड हुन सकेन। कृपया केही समयपछि फेरि प्रयास गर्नुहोस्।");
@@ -768,7 +749,6 @@ loadNews();
 
 /* Refresh advertisements periodically */
 setInterval(loadAdvertisements,60000);
-
 </script>
 </body>
 </html>
