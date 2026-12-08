@@ -113,8 +113,10 @@ nav {
   padding:8px 11px;
   cursor:pointer;
   font-weight:700;
+  flex-shrink:0;
 }
 
+/* Two breaking headlines */
 .breaking {
   background:var(--red);
   color:#fff;
@@ -128,9 +130,33 @@ nav {
   background:#111;
   padding:12px 16px;
   white-space:nowrap;
+  display:flex;
+  align-items:center;
 }
 
-.breaking span { padding:12px 15px; }
+#ticker {
+  padding:9px 15px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  flex:1;
+}
+
+.ticker-item {
+  display:block;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.ticker-item:hover {
+  text-decoration:underline;
+}
+
+.ticker-number {
+  font-weight:900;
+  margin-right:6px;
+}
 
 .layout {
   display:grid;
@@ -166,26 +192,36 @@ nav {
   border-radius:12px;
   overflow:hidden;
   border:1px solid var(--line);
+  display:block;
 }
 
+.lead:hover {
+  border-color:#b8c9ed;
+}
+
+/* Images now preserve their natural proportions */
 .heroimg {
-  height:300px;
-  background:linear-gradient(125deg,var(--red),#9d1027 45%,var(--blue));
+  width:100%;
+  height:auto;
+  min-height:100px;
+  background:#edf0f5;
   display:flex;
   align-items:center;
   justify-content:center;
-  color:#fff;
+  color:#7b8494;
   text-align:center;
-  padding:30px;
-  font-size:22px;
+  padding:20px;
+  font-size:18px;
   font-weight:800;
   overflow:hidden;
 }
 
 .heroimg img {
+  display:block;
   width:100%;
-  height:100%;
-  object-fit:cover;
+  height:auto;
+  max-width:100%;
+  object-fit:contain;
 }
 
 .leadbody { padding:20px; }
@@ -217,10 +253,13 @@ nav {
 
 .card {
   transition:transform .2s;
+  display:block;
+  min-width:0;
 }
 
 .card:hover {
   transform:translateY(-3px);
+  border-color:#b8c9ed;
 }
 
 .card h3 {
@@ -230,11 +269,14 @@ nav {
 }
 
 .miniimg {
-  height:145px;
+  width:100%;
+  height:auto;
+  min-height:80px;
   background:#edf0f5;
   border-radius:7px;
-  display:grid;
-  place-items:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   color:#7b8494;
   font-size:13px;
   margin-bottom:12px;
@@ -242,9 +284,27 @@ nav {
 }
 
 .miniimg img {
+  display:block;
   width:100%;
-  height:100%;
-  object-fit:cover;
+  height:auto;
+  max-width:100%;
+  object-fit:contain;
+}
+
+/* Full news button */
+.fullnews {
+  display:inline-block;
+  margin-top:13px;
+  background:var(--blue);
+  color:#fff;
+  padding:10px 15px;
+  border-radius:7px;
+  font-weight:800;
+  font-size:14px;
+}
+
+.fullnews:hover {
+  background:var(--red);
 }
 
 .sidebox { margin-bottom:16px; }
@@ -322,7 +382,6 @@ footer {
 @media(max-width:800px) {
   .layout { grid-template-columns:1fr; }
   .brandcopy { display:none; }
-  .heroimg { height:210px; }
   .lead h1 { font-size:22px; }
   .cards { grid-template-columns:1fr 1fr; }
   .nav { gap:16px; }
@@ -333,7 +392,22 @@ footer {
   .wordmark { height:58px; }
   .cards { grid-template-columns:1fr; }
   .top .wrap { font-size:11px; }
-  .heroimg { height:170px; }
+
+  .breaking {
+    align-items:stretch;
+  }
+
+  .breaking strong {
+    padding:10px;
+    font-size:12px;
+  }
+
+  #ticker {
+    padding:9px 11px;
+    font-size:13px;
+  }
+
+  .leadbody { padding:15px; }
 }
 </style>
 </head>
@@ -377,7 +451,9 @@ footer {
 <main class="wrap">
   <div class="breaking">
     <strong id="breakinglabel">ब्रेकिङ</strong>
-    <span id="ticker">तिखाकुराका ताजा समाचारहरू यहाँ देखिनेछन्।</span>
+    <div id="ticker">
+      तिखाकुराका ताजा समाचारहरू यहाँ देखिनेछन्।
+    </div>
   </div>
 
   <div class="layout">
@@ -469,15 +545,16 @@ const translations = {
   }
 };
 
-let english = false;
+window.tikhakuraEnglish = false;
 
 document.getElementById('lang').onclick = () => {
-  english = !english;
+  window.tikhakuraEnglish = !window.tikhakuraEnglish;
+  const english = window.tikhakuraEnglish;
   const t = english ? translations.en : translations.ne;
 
   for (const id of [
     'latest','breakinglabel','quicktitle',
-    'popular','about','ticker'
+    'popular','about'
   ]) {
     document.getElementById(id).textContent = t[id];
   }
@@ -486,6 +563,11 @@ document.getElementById('lang').onclick = () => {
     english ? 'नेपाली UI' : 'English UI';
 
   document.documentElement.lang = english ? 'en' : 'ne';
+
+  // Refresh ticker text in the selected language.
+  if (window.tikhakuraRenderTicker) {
+    window.tikhakuraRenderTicker();
+  }
 };
 </script>
 
@@ -501,6 +583,8 @@ const supabase = createClient(
 const featured = document.getElementById('featuredNews');
 const cards = document.getElementById('latestCards');
 const ticker = document.getElementById('ticker');
+
+let latestArticles = [];
 
 function formatDate(date) {
   if (!date) return '';
@@ -534,14 +618,18 @@ function makeImage(url, className, fallbackText) {
   if (url) {
     try {
       const parsed = new URL(url);
+
       if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
         const img = document.createElement('img');
         img.src = url;
         img.alt = 'समाचार तस्बिर';
         img.loading = 'lazy';
+
         img.onerror = () => {
+          container.replaceChildren();
           container.textContent = fallbackText;
         };
+
         container.appendChild(img);
         return container;
       }
@@ -550,6 +638,19 @@ function makeImage(url, className, fallbackText) {
 
   container.textContent = fallbackText;
   return container;
+}
+
+function makeFullNewsLabel() {
+  return window.tikhakuraEnglish
+    ? 'Read Full News →'
+    : 'पूरा समाचार पढ्नुहोस् →';
+}
+
+function createFullNewsLink() {
+  const span = document.createElement('span');
+  span.className = 'fullnews';
+  span.textContent = makeFullNewsLabel();
+  return span;
 }
 
 function createNewsCard(article) {
@@ -584,6 +685,8 @@ function createNewsCard(article) {
   meta.className = 'meta';
   meta.textContent = formatDate(article.published_at);
   link.appendChild(meta);
+
+  link.appendChild(createFullNewsLink());
 
   return link;
 }
@@ -622,9 +725,47 @@ function showFeatured(article) {
   meta.textContent = formatDate(article.published_at);
   body.appendChild(meta);
 
+  body.appendChild(createFullNewsLink());
+
   link.appendChild(body);
   featured.appendChild(link);
 }
+
+/* Show two latest published headlines in breaking ticker */
+function renderTicker() {
+  ticker.replaceChildren();
+
+  const headlines = latestArticles.slice(0, 2);
+
+  if (!headlines.length) {
+    ticker.textContent = window.tikhakuraEnglish
+      ? 'Welcome to TIKHAKURA.'
+      : 'तिखाकुराका ताजा समाचारहरू यहाँ देखिनेछन्।';
+    return;
+  }
+
+  headlines.forEach((article, index) => {
+    const headlineLink = document.createElement('a');
+    headlineLink.className = 'ticker-item';
+    headlineLink.href = 'article.html?slug=' + encodeURIComponent(article.slug);
+
+    const number = document.createElement('span');
+    number.className = 'ticker-number';
+    number.textContent = (index + 1) + '.';
+
+    const title = document.createElement('span');
+    title.textContent =
+      window.tikhakuraEnglish && article.title_en
+        ? article.title_en
+        : article.title_ne;
+
+    headlineLink.appendChild(number);
+    headlineLink.appendChild(title);
+    ticker.appendChild(headlineLink);
+  });
+}
+
+window.tikhakuraRenderTicker = renderTicker;
 
 async function loadNews() {
   const { data, error } = await supabase
@@ -636,9 +777,13 @@ async function loadNews() {
 
   if (error) {
     featured.textContent = 'समाचार लोड गर्न समस्या भयो।';
-    cards.textContent = error.message;
+    cards.textContent = 'समाचार प्राप्त गर्न सकिएन।';
+    ticker.textContent = 'समाचार लोड गर्न समस्या भयो।';
+    console.error(error);
     return;
   }
+
+  latestArticles = data || [];
 
   if (!data || data.length === 0) {
     featured.innerHTML = `
@@ -656,7 +801,7 @@ async function loadNews() {
         अहिले प्रकाशित समाचार उपलब्ध छैनन्।
       </div>`;
 
-    ticker.textContent = 'तिखाकुरामा स्वागत छ।';
+    renderTicker();
     return;
   }
 
@@ -674,7 +819,7 @@ async function loadNews() {
       </div>`;
   }
 
-  ticker.textContent = data[0].title_ne;
+  renderTicker();
 }
 
 loadNews();
