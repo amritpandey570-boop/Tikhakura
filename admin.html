@@ -5,22 +5,42 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TIKHAKURA Admin</title>
+
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f3f6fc;color:#102b62;margin:0}
-header{background:#102b62;color:white;padding:20px;text-align:center;border-bottom:5px solid #ed1024}
+body{
+ font-family:Arial,"Noto Sans Devanagari",sans-serif;
+ background:#f3f6fc;color:#102b62;margin:0
+}
+header{
+ background:#102b62;color:white;padding:20px;
+ text-align:center;border-bottom:5px solid #ed1024
+}
 main{max-width:850px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 18px #ccd4e2;margin-bottom:20px}
-input,textarea,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px;font-size:16px}
+.card{
+ background:white;padding:22px;border-radius:12px;
+ box-shadow:0 3px 18px #ccd4e2;margin-bottom:20px
+}
+input,textarea,select,button{
+ width:100%;padding:13px;margin:8px 0;
+ border-radius:7px;font-size:16px
+}
 input,textarea,select{border:1px solid #ccd4e2}
 textarea{min-height:180px}
-button{background:#1459d9;color:white;border:0;font-weight:bold;cursor:pointer}
+button{
+ background:#1459d9;color:white;border:0;
+ font-weight:bold;cursor:pointer
+}
 button.secondary{background:#102b62}
 button.danger{background:#c62828}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.small{width:auto;padding:9px 13px;font-size:14px}
 .hidden{display:none}
-#msg,#newsmsg{overflow-wrap:anywhere}
-.article-item{border:1px solid #dce4f4;border-radius:9px;padding:14px;margin:12px 0}
+#msg,#newsmsg,#uploadMsg{overflow-wrap:anywhere}
+.article-item{
+ border:1px solid #dce4f4;border-radius:9px;
+ padding:14px;margin:12px 0
+}
 .article-item h4{margin:0 0 8px;color:#102b62}
 .article-meta{font-size:13px;color:#687080;margin-bottom:8px}
 .article-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -29,9 +49,20 @@ button.small{width:auto;padding:9px 13px;font-size:14px}
 .status.published{color:#168044}
 .status.draft{color:#b06b00}
 hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
-@media(max-width:500px){main{padding:10px}.card{padding:16px}.article-actions button{min-width:100%}}
+.upload-box{
+ background:#f3f6fc;border:1px dashed #1459d9;
+ border-radius:9px;padding:14px;margin:12px 0
+}
+.upload-box p{font-size:14px;color:#687080}
+#uploadMsg{font-size:14px}
+@media(max-width:500px){
+ main{padding:10px}
+ .card{padding:16px}
+ .article-actions button{min-width:100%}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -51,18 +82,23 @@ hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
 </section>
 
 <section class="card hidden" id="dashboard">
+
 <h2>News Publishing Dashboard</h2>
 <p id="welcome"></p>
-<button class="secondary" id="logout">Logout</button>
+<button class="secondary" id="logout" type="button">Logout</button>
 
 <hr>
 
 <h3 id="formHeading">Create News Article</h3>
 
 <form id="articleForm">
+
 <input id="title" placeholder="News headline in Nepali" required>
+
 <input id="titleen" placeholder="English headline (optional)">
+
 <input id="slug" placeholder="Article URL slug (e.g. nepal-news-today)" required>
+
 <input id="excerpt" placeholder="Short summary">
 
 <select id="category">
@@ -78,11 +114,35 @@ hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
 </select>
 
 <textarea id="content" placeholder="Full news article content..." required></textarea>
-<input id="image" type="url" placeholder="Public cover image URL (optional)">
+
+<div class="upload-box">
+<h3>Upload Cover Photo</h3>
+<p>Select a photo directly from your phone. Maximum size: 5 MB. Supported formats: JPG, PNG, WEBP and GIF.</p>
+
+<input
+ id="coverFile"
+ type="file"
+ accept="image/jpeg,image/png,image/webp,image/gif"
+>
+
+<button type="button" id="uploadImage">
+Upload Photo to TIKHAKURA
+</button>
+
+<p id="uploadMsg"></p>
+</div>
+
+<label for="image">Cover Image URL</label>
+<input id="image" type="url" placeholder="Uploaded image URL appears here">
 
 <button type="button" id="draft">Save Draft</button>
+
 <button type="button" id="publish">Publish Article</button>
-<button type="button" class="secondary hidden" id="cancelEdit">Cancel Editing</button>
+
+<button type="button" class="secondary hidden" id="cancelEdit">
+Cancel Editing
+</button>
+
 </form>
 
 <p id="newsmsg"></p>
@@ -90,8 +150,13 @@ hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
 <hr>
 
 <h3>Manage Existing Articles</h3>
-<button type="button" class="secondary" id="refresh">Refresh Articles</button>
+
+<button type="button" class="secondary" id="refresh">
+Refresh Articles
+</button>
+
 <div id="articleList">Loading articles...</div>
+
 </section>
 
 <p id="msg"></p>
@@ -99,6 +164,7 @@ hr{border:0;border-top:1px solid #dce4f4;margin:20px 0}
 </main>
 
 <script type="module">
+
 import {createClient} from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -119,11 +185,12 @@ async function checkSession(){
 }
 
 async function authorize(user){
+
  const {data:profile,error}=await supabase
-  .from('profiles')
-  .select('role,display_name')
-  .eq('id',user.id)
-  .maybeSingle();
+ .from('profiles')
+ .select('role,display_name')
+ .eq('id',user.id)
+ .maybeSingle();
 
  if(error||!profile||!['admin','editor'].includes(profile.role)){
   await supabase.auth.signOut();
@@ -132,15 +199,20 @@ async function authorize(user){
  }
 
  currentUser=user;
+
  $('loginBox').classList.add('hidden');
  $('dashboard').classList.remove('hidden');
+
  $('welcome').textContent='Signed in: '+user.email+' ('+profile.role+')';
  $('msg').textContent='';
+
  await loadArticles();
 }
 
 $('loginForm').onsubmit=async e=>{
+
  e.preventDefault();
+
  $('msg').textContent='Signing in...';
 
  const {data,error}=await supabase.auth.signInWithPassword({
@@ -157,30 +229,141 @@ $('loginForm').onsubmit=async e=>{
 };
 
 $('logout').onclick=async()=>{
+
  await supabase.auth.signOut();
+
  currentUser=null;
+
  resetForm();
+
  $('dashboard').classList.add('hidden');
  $('loginBox').classList.remove('hidden');
+
  $('msg').textContent='You have logged out.';
 };
 
 function resetForm(){
+
  editingId=null;
  editingPublishedAt=null;
+
  $('articleForm').reset();
+
  $('formHeading').textContent='Create News Article';
  $('draft').textContent='Save Draft';
  $('publish').textContent='Publish Article';
+
  $('cancelEdit').classList.add('hidden');
+ $('uploadMsg').textContent='';
 }
 
 $('cancelEdit').onclick=()=>{
+
  resetForm();
+
  $('newsmsg').textContent='Editing cancelled.';
 };
 
+// DIRECT PHOTO UPLOAD
+
+async function uploadCoverImage(){
+
+ if(!currentUser){
+  $('uploadMsg').textContent='Please log in first.';
+  return;
+ }
+
+ const file=$('coverFile').files[0];
+
+ if(!file){
+  $('uploadMsg').textContent='Please select a photo first.';
+  return;
+ }
+
+ const allowedTypes=[
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif'
+ ];
+
+ if(!allowedTypes.includes(file.type)){
+  $('uploadMsg').textContent='Unsupported image format. Use JPG, PNG, WEBP or GIF.';
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  $('uploadMsg').textContent='Photo is too large. Maximum allowed size is 5 MB.';
+  return;
+ }
+
+ const extensions={
+  'image/jpeg':'jpg',
+  'image/png':'png',
+  'image/webp':'webp',
+  'image/gif':'gif'
+ };
+
+ const extension=extensions[file.type];
+
+ const filePath=
+  currentUser.id+'/'+Date.now()+'-'+
+  Math.random().toString(36).slice(2)+'.'+extension;
+
+ const uploadButton=$('uploadImage');
+
+ uploadButton.disabled=true;
+ uploadButton.textContent='Uploading...';
+
+ $('uploadMsg').textContent='Please wait. Uploading your photo...';
+
+ try{
+
+  const {data,error}=await supabase.storage
+   .from('article-images')
+   .upload(filePath,file,{
+    cacheControl:'3600',
+    upsert:false,
+    contentType:file.type
+   });
+
+  if(error){
+   $('uploadMsg').textContent='Upload failed: '+error.message;
+   return;
+  }
+
+  const {data:publicData}=supabase.storage
+   .from('article-images')
+   .getPublicUrl(data.path);
+
+  if(!publicData?.publicUrl){
+   $('uploadMsg').textContent='Upload completed, but image URL could not be generated.';
+   return;
+  }
+
+  $('image').value=publicData.publicUrl;
+
+  $('uploadMsg').textContent='Photo uploaded successfully! Image URL added to the article form.';
+
+ }catch(error){
+
+  $('uploadMsg').textContent='Upload error: '+error.message;
+
+ }finally{
+
+  uploadButton.disabled=false;
+  uploadButton.textContent='Upload Photo to TIKHAKURA';
+
+ }
+
+}
+
+$('uploadImage').onclick=uploadCoverImage;
+
+// SAVE ARTICLE
+
 async function saveArticle(status){
+
  if(!currentUser){
   $('newsmsg').textContent='Please log in first.';
   return;
@@ -200,37 +383,61 @@ async function saveArticle(status){
   return;
  }
 
+ const imageUrl=$('image').value.trim();
+
+ if(imageUrl){
+  try{
+   const parsed=new URL(imageUrl);
+   if(!['http:','https:'].includes(parsed.protocol)){
+    throw new Error('Invalid protocol');
+   }
+  }catch{
+   $('newsmsg').textContent='Please enter a valid public image URL.';
+   return;
+  }
+ }
+
  $('newsmsg').textContent='Saving...';
 
  const article={
+
   title_ne:title,
   title_en:$('titleen').value.trim()||null,
-  slug,
+  slug:slug,
   excerpt:$('excerpt').value.trim()||null,
-  content,
-  cover_image_url:$('image').value.trim()||null,
+  content:content,
+  cover_image_url:imageUrl||null,
   category:$('category').value,
-  status,
+  status:status,
   author_id:currentUser.id,
+
   published_at:status==='published'
    ? (editingPublishedAt||new Date().toISOString())
    : null,
+
   updated_at:new Date().toISOString()
+
  };
 
  let error;
 
  if(editingId){
+
   const result=await supabase
    .from('articles')
    .update(article)
    .eq('id',editingId);
+
   error=result.error;
+
  }else{
+
   const result=await supabase
    .from('articles')
    .insert(article);
+
   error=result.error;
+
  }
 
  if(error){
@@ -240,17 +447,25 @@ async function saveArticle(status){
 
  $('newsmsg').textContent=editingId
   ? 'Article updated successfully.'
-  : (status==='draft'?'Draft saved successfully.':'Article published successfully.');
+  : (status==='draft'
+     ? 'Draft saved successfully.'
+     : 'Article published successfully.');
 
  resetForm();
+
  await loadArticles();
 }
 
 $('draft').onclick=()=>saveArticle('draft');
+
 $('publish').onclick=()=>saveArticle('published');
 
+// LOAD ARTICLES
+
 async function loadArticles(){
+
  const list=$('articleList');
+
  list.textContent='Loading articles...';
 
  const {data,error}=await supabase
@@ -271,6 +486,7 @@ async function loadArticles(){
  }
 
  data.forEach(article=>{
+
   const item=document.createElement('div');
   item.className='article-item';
 
@@ -300,11 +516,17 @@ async function loadArticles(){
 
   actions.append(edit,remove);
   item.append(heading,meta,status,actions);
+
   list.append(item);
+
  });
+
 }
 
+// EDIT ARTICLE
+
 async function editArticle(id){
+
  $('newsmsg').textContent='Loading article...';
 
  const {data,error}=await supabase
@@ -332,13 +554,18 @@ async function editArticle(id){
  $('formHeading').textContent='Edit Existing Article';
  $('draft').textContent='Save Changes as Draft';
  $('publish').textContent='Update & Publish';
+
  $('cancelEdit').classList.remove('hidden');
 
  $('newsmsg').textContent='Editing: '+(data.title_ne||data.slug);
+
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
+// DELETE ARTICLE
+
 async function deleteArticle(id,title){
+
  if(!confirm('Delete this article permanently? This cannot be undone.'))return;
 
  $('newsmsg').textContent='Deleting...';
@@ -356,21 +583,29 @@ async function deleteArticle(id,title){
  if(editingId===id)resetForm();
 
  $('newsmsg').textContent='Article deleted.';
+
  await loadArticles();
 }
 
 $('refresh').onclick=loadArticles;
 
 supabase.auth.onAuthStateChange((event,session)=>{
+
  if(event==='SIGNED_OUT'){
+
   currentUser=null;
+
   resetForm();
+
   $('dashboard').classList.add('hidden');
   $('loginBox').classList.remove('hidden');
+
  }
+
 });
 
 checkSession();
+
 </script>
 
 </body>
