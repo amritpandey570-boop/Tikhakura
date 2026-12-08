@@ -25,9 +25,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
+  margin:0;background:var(--bg);color:var(--ink);
   font-family:"Noto Sans Devanagari",Arial,sans-serif;
 }
 a{text-decoration:none;color:inherit}
@@ -75,38 +73,76 @@ button{font:inherit;cursor:pointer}
   background:linear-gradient(120deg,#102b62,#1459d9,#ed1024);
   color:white;box-shadow:0 5px 18px #102b6220;
 }
-.ad-slide{display:none;min-height:165px;padding:25px 20px;text-align:center;animation:adFade .7s ease}
-.ad-slide.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ad-slide{
+  display:none;min-height:165px;padding:25px 20px;text-align:center;
+  animation:adFade .7s ease;
+}
+.ad-slide.active{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
 .ad-slide h2{margin:0 0 10px;font-size:clamp(19px,4vw,28px);line-height:1.5}
 .ad-slide p{margin:0 0 14px;font-size:14px;line-height:1.8}
-.ad-contact{display:inline-block;background:white;color:#102b62;font-weight:800;border-radius:30px;padding:9px 18px;font-size:13px}
+.ad-contact{
+  display:inline-block;background:white;color:#102b62;font-weight:800;
+  border-radius:30px;padding:9px 18px;font-size:13px;
+}
 .ad-contact:hover{background:#f3f6fc;transform:translateY(-1px)}
 .ad-dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
 .ad-dot{width:8px;height:8px;background:#b8c4d8;border-radius:50%;transition:.3s}
 .ad-dot.active{background:#ed1024;transform:scale(1.25)}
-@keyframes adFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ad-slide.ad-image-slide{padding:0;position:relative;min-height:165px}
+.ad-image-slide img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:.38;
+}
+.ad-image-slide .ad-copy{
+  position:relative;z-index:1;padding:24px 18px;width:100%;
+  background:linear-gradient(90deg,#102b62d9,#102b6240);
+}
+.ad-business{font-size:11px;font-weight:800;letter-spacing:.3px;margin-bottom:5px}
+.ad-slide.ad-image-slide h2{font-size:clamp(18px,4vw,27px)}
+.ad-empty{font-size:14px;opacity:.9}
+@keyframes adFade{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
 
 /* PAGE LAYOUT */
 main{padding-bottom:35px}
-.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:23px 0 13px;border-bottom:2px solid var(--blue);padding-bottom:8px}
+.section-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:23px 0 13px;border-bottom:2px solid var(--blue);padding-bottom:8px
+}
 .section-heading h2{margin:0;font-size:20px;color:var(--navy);font-weight:800}
 .section-heading span{font-size:12px;color:var(--muted)}
 
 /* FEATURED STORY */
-.featured{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:1.15fr 1fr;gap:0}
-.feature-image-wrap{background:#f0f2f6;display:flex;align-items:center;justify-content:center;min-height:240px}
+.featured{
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;display:grid;grid-template-columns:1.15fr 1fr;gap:0
+}
+.feature-image-wrap{
+  background:#f0f2f6;display:flex;align-items:center;
+  justify-content:center;min-height:240px
+}
 .feature-image{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
 .feature-content{padding:24px}
 .category-label{display:inline-block;color:var(--red);font-size:12px;font-weight:800;margin-bottom:10px}
 .feature-content h1{font-size:25px;line-height:1.55;margin:0 0 12px;color:var(--navy)}
 .summary{color:#505b6e;font-size:14px;line-height:1.9;margin:0 0 16px}
 .meta{font-size:12px;color:var(--muted);margin-bottom:16px}
-.read-button{display:inline-block;background:var(--red);color:#fff;padding:10px 17px;border-radius:7px;font-size:13px;font-weight:700}
+.read-button{
+  display:inline-block;background:var(--red);color:#fff;
+  padding:10px 17px;border-radius:7px;font-size:13px;font-weight:700
+}
 .read-button:hover{background:#c90018}
 
 /* NEWS GRID */
 .news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.news-card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.news-card{
+  background:#fff;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;display:flex;flex-direction:column;min-width:0
+}
 .news-image-wrap{background:#f0f2f6;display:flex;justify-content:center;align-items:center}
 .news-image{display:block;width:100%;height:auto;max-height:350px;object-fit:contain}
 .news-content{padding:14px;display:flex;flex-direction:column;flex:1}
@@ -117,7 +153,7 @@ main{padding-bottom:35px}
 
 /* CATEGORY SECTIONS */
 .category-block{margin-top:24px}
-.category-block .news-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.category-block .news-grid{grid-template-columns:repeat(3,minmax(0,1fr)}
 
 /* SERVICES */
 .services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -127,7 +163,10 @@ main{padding-bottom:35px}
 .service small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 
 /* EMPTY / LOADING */
-.notice{background:#fff;padding:25px;text-align:center;border:1px solid var(--line);border-radius:10px;color:var(--muted);grid-column:1/-1}
+.notice{
+  background:#fff;padding:25px;text-align:center;border:1px solid var(--line);
+  border-radius:10px;color:var(--muted);grid-column:1/-1
+}
 .hidden{display:none!important}
 
 /* FOOTER */
@@ -160,6 +199,8 @@ footer p{margin:5px}
   .ad-slide{padding:20px 14px}
   .ad-slide h2{font-size:20px}
   .ad-slide p{font-size:12px}
+  .ad-slide.ad-image-slide{min-height:155px}
+  .ad-image-slide .ad-copy{padding:20px 14px}
   .section-heading{margin:19px 0 11px}
   .section-heading h2{font-size:17px}
   .featured{grid-template-columns:1fr}
@@ -251,11 +292,11 @@ footer p{margin:5px}
     </div>
   </section>
 
-  <!-- ADVERTISEMENT SLIDER -->
+  <!-- DATABASE-POWERED ADVERTISEMENT SLIDER -->
   <section class="ad-section" aria-label="विज्ञापन">
     <div class="ad-label">विज्ञापन</div>
 
-    <div class="ad-slider" id="adSlider">
+    <div class="ad-slider" id="adSlider" aria-live="polite">
       <div class="ad-slide active">
         <h2>हजुरको प्रचार सामग्री यहाँ रहनेछ</h2>
         <p>आफ्नो व्यवसाय, सेवा वा उत्पादन हजारौँ पाठकसमक्ष चिनाउनुहोस्।</p>
@@ -263,7 +304,6 @@ footer p{margin:5px}
           विज्ञापनका लागि सम्पर्क गर्नुहोस्
         </a>
       </div>
-
       <div class="ad-slide">
         <h2>आफ्नो व्यवसायलाई चिनाउनुहोस्</h2>
         <p>तिखाकुरामा डिजिटल विज्ञापन राखेर आफ्नो ग्राहकसम्म पुग्नुहोस्।</p>
@@ -271,7 +311,6 @@ footer p{margin:5px}
           WhatsApp मार्फत सम्पर्क
         </a>
       </div>
-
       <div class="ad-slide">
         <h2>तिखाकुरामा विज्ञापन गर्नुहोस्</h2>
         <p>विज्ञापन तथा प्रचार सामग्रीका लागि सम्पर्क नं. 009779867524304</p>
@@ -281,7 +320,7 @@ footer p{margin:5px}
       </div>
     </div>
 
-    <div class="ad-dots" aria-hidden="true">
+    <div class="ad-dots" id="adDots" aria-hidden="true">
       <span class="ad-dot active"></span>
       <span class="ad-dot"></span>
       <span class="ad-dot"></span>
@@ -393,24 +432,7 @@ mobileMenu.querySelectorAll("a").forEach(link => {
   });
 });
 
-/* ADVERTISEMENT AUTO SLIDER */
-(function(){
-  const slides = document.querySelectorAll(".ad-slide");
-  const dots = document.querySelectorAll(".ad-dot");
-  if(!slides.length) return;
-
-  let current = 0;
-
-  function showSlide(index){
-    slides.forEach((slide,i)=>slide.classList.toggle("active",i===index));
-    dots.forEach((dot,i)=>dot.classList.toggle("active",i===index));
-    current = index;
-  }
-
-  setInterval(()=>showSlide((current+1)%slides.length),4500);
-})();
-
-/* HELPERS */
+/* SAFE HELPERS */
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -421,6 +443,171 @@ function escapeHTML(value) {
   })[char]);
 }
 
+function safeHttpUrl(value) {
+  if(!value)return "";
+  try {
+    const url=new URL(value);
+    if(url.protocol==="https:"||url.protocol==="http:")return url.href;
+  } catch(error) {}
+  return "";
+}
+
+/* ADVERTISEMENT SLIDER */
+
+const adSlider=document.getElementById("adSlider");
+const adDots=document.getElementById("adDots");
+let adTimer=null;
+let adCurrent=0;
+
+function showAdSlide(index){
+  const slides=adSlider.querySelectorAll(".ad-slide");
+  const dots=adDots.querySelectorAll(".ad-dot");
+
+  if(!slides.length)return;
+
+  adCurrent=(index+slides.length)%slides.length;
+
+  slides.forEach((slide,i)=>{
+    slide.classList.toggle("active",i===adCurrent);
+  });
+
+  dots.forEach((dot,i)=>{
+    dot.classList.toggle("active",i===adCurrent);
+  });
+}
+
+function startAdSlider(){
+  if(adTimer)clearInterval(adTimer);
+
+  const slides=adSlider.querySelectorAll(".ad-slide");
+
+  if(slides.length<=1)return;
+
+  adTimer=setInterval(()=>{
+    showAdSlide(adCurrent+1);
+  },4500);
+}
+
+function showDefaultAds(){
+  adSlider.innerHTML=`
+    <div class="ad-slide active">
+      <h2>हजुरको प्रचार सामग्री यहाँ रहनेछ</h2>
+      <p>आफ्नो व्यवसाय, सेवा वा उत्पादन हजारौँ पाठकसमक्ष चिनाउनुहोस्।</p>
+      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
+        विज्ञापनका लागि सम्पर्क गर्नुहोस्
+      </a>
+    </div>
+    <div class="ad-slide">
+      <h2>आफ्नो व्यवसायलाई चिनाउनुहोस्</h2>
+      <p>तिखाकुरामा डिजिटल विज्ञापन राखेर आफ्नो ग्राहकसम्म पुग्नुहोस्।</p>
+      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
+        WhatsApp मार्फत सम्पर्क
+      </a>
+    </div>
+    <div class="ad-slide">
+      <h2>तिखाकुरामा विज्ञापन गर्नुहोस्</h2>
+      <p>विज्ञापन तथा प्रचार सामग्रीका लागि सम्पर्क नं. 009779867524304</p>
+      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener">
+        विज्ञापन बुक गर्नुहोस्
+      </a>
+    </div>
+  `;
+
+  adDots.innerHTML=`
+    <span class="ad-dot active"></span>
+    <span class="ad-dot"></span>
+    <span class="ad-dot"></span>
+  `;
+
+  adCurrent=0;
+  startAdSlider();
+}
+
+function renderAdvertisements(ads){
+
+  if(!ads||!ads.length){
+    showDefaultAds();
+    return;
+  }
+
+  adSlider.innerHTML="";
+
+  adDots.innerHTML="";
+
+  ads.forEach((ad,index)=>{
+
+    const title=escapeHTML(ad.title||"विज्ञापन");
+    const description=escapeHTML(ad.description||"");
+    const business=escapeHTML(ad.advertiser_name||"");
+    const image=safeHttpUrl(ad.image_url);
+    const click=safeHttpUrl(ad.click_url);
+
+    const content=`
+      ${image?`<img src="${escapeHTML(image)}" alt="${title}" loading="lazy">`:""}
+      <div class="ad-copy">
+        <div class="ad-business">${business}</div>
+        <h2>${title}</h2>
+        ${description?`<p>${description}</p>`:""}
+        ${click?`<a class="ad-contact" href="${escapeHTML(click)}" target="_blank" rel="noopener noreferrer">थप जानकारी लिनुहोस् →</a>`:""}
+      </div>
+    `;
+
+    let slide;
+
+    if(image){
+      slide=document.createElement("div");
+      slide.className="ad-slide ad-image-slide"+(index===0?" active":"");
+      slide.innerHTML=content;
+    }else{
+      slide=document.createElement("div");
+      slide.className="ad-slide"+(index===0?" active":"");
+      slide.innerHTML=`
+        <div class="ad-business">${business}</div>
+        <h2>${title}</h2>
+        ${description?`<p>${description}</p>`:""}
+        ${click?`<a class="ad-contact" href="${escapeHTML(click)}" target="_blank" rel="noopener noreferrer">थप जानकारी लिनुहोस् →</a>`:""}
+      `;
+    }
+
+    adSlider.appendChild(slide);
+
+    const dot=document.createElement("span");
+    dot.className="ad-dot"+(index===0?" active":"");
+    adDots.appendChild(dot);
+  });
+
+  adCurrent=0;
+  startAdSlider();
+}
+
+async function loadAdvertisements(){
+
+  try{
+
+    const now=new Date().toISOString();
+
+    const {data,error}=await db
+      .from("advertisements")
+      .select("id,title,description,image_url,click_url,advertiser_name,active,starts_at,ends_at")
+      .eq("active",true)
+      .or("starts_at.is.null,starts_at.lte."+now)
+      .or("ends_at.is.null,ends_at.gte."+now)
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    renderAdvertisements(data||[]);
+
+  }catch(error){
+
+    console.error("Advertisement loading error:",error);
+
+    showDefaultAds();
+
+  }
+}
+
+/* NEWS HELPERS */
 function categoryName(category) {
   const names = {
     national:"राष्ट्रिय",
@@ -450,11 +637,13 @@ function articleDate(article) {
 }
 
 function imageHTML(article, className) {
-  if (!article.cover_image_url) return "";
+  const image=safeHttpUrl(article.cover_image_url);
+  if (!image) return "";
+
   return `
     <div class="${className === "feature-image" ? "feature-image-wrap" : "news-image-wrap"}">
       <img class="${className}"
-        src="${escapeHTML(article.cover_image_url)}"
+        src="${escapeHTML(image)}"
         alt="${escapeHTML(article.title_ne)}"
         loading="lazy">
     </div>`;
@@ -484,11 +673,13 @@ function emptyCategory(message) {
 
 /* LOAD NEWS */
 async function loadNews() {
+
   const featuredBox = document.getElementById("featuredNews");
   const latestBox = document.getElementById("latestNews");
   const breakingBox = document.getElementById("breakingList");
 
   try {
+
     const { data, error } = await db
       .from("articles")
       .select("title_ne,title_en,slug,excerpt,content,cover_image_url,category,status,published_at")
@@ -504,9 +695,11 @@ async function loadNews() {
       featuredBox.innerHTML = emptyCategory("अहिले प्रकाशित समाचार उपलब्ध छैनन्।");
       latestBox.innerHTML = emptyCategory("नयाँ समाचार प्रकाशित भएपछि यहाँ देखिनेछन्।");
       breakingBox.innerHTML = `<div class="breaking-item">अहिले ब्रेकिङ समाचार उपलब्ध छैन।</div>`;
+
       ["nationalNews","worldNews","sportsNews","economyNews","diasporaNews"].forEach(id => {
         document.getElementById(id).innerHTML = emptyCategory("समाचार उपलब्ध छैन।");
       });
+
       return;
     }
 
@@ -547,6 +740,7 @@ async function loadNews() {
     ];
 
     sections.forEach(section => {
+
       const matching = articles.filter(article =>
         article.category === section.category && !used.has(article.slug)
       ).slice(0,2);
@@ -559,14 +753,22 @@ async function loadNews() {
     });
 
   } catch (error) {
+
     console.error("TIKHAKURA news loading error:", error);
+
     featuredBox.innerHTML = emptyCategory("समाचार लोड हुन सकेन। कृपया केही समयपछि फेरि प्रयास गर्नुहोस्।");
     latestBox.innerHTML = emptyCategory("समाचार लोड हुन सकेन।");
     breakingBox.innerHTML = `<div class="breaking-item">समाचार लोड हुन सकेन।</div>`;
   }
 }
 
+/* START PAGE */
+loadAdvertisements();
 loadNews();
+
+/* Refresh advertisements periodically */
+setInterval(loadAdvertisements,60000);
+
 </script>
 </body>
 </html>
