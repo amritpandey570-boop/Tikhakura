@@ -349,8 +349,8 @@ footer {
 
 <header class="brandbar">
   <div class="wrap brand">
-    <img class="mark" src="assets/tikhakura-mark.jpg" alt="TIKHAKURA mark">
-    <img class="wordmark" src="assets/tikhakura-wordmark.jpg" alt="TIKHAKURA तिखाकुरा">
+    <img class="mark" src="tikhakura-mark.jpg" alt="TIKHAKURA mark">
+    <img class="wordmark" src="tikhakura-wordmark.jpg" alt="TIKHAKURA तिखाकुरा">
     <div class="brandcopy">
       सत्य · तथ्य · निष्पक्षता<br>
       नेपाली समाचार, विश्वभर
@@ -375,16 +375,13 @@ footer {
 </nav>
 
 <main class="wrap">
-
   <div class="breaking">
     <strong id="breakinglabel">ब्रेकिङ</strong>
     <span id="ticker">तिखाकुराका ताजा समाचारहरू यहाँ देखिनेछन्।</span>
   </div>
 
   <div class="layout">
-
     <section>
-
       <div class="sectionhead">
         <h2 id="latest">मुख्य समाचार</h2>
         <span class="tag">LATEST NEWS</span>
@@ -404,14 +401,11 @@ footer {
       <div class="cards" id="latestCards">
         <div class="loading">समाचार लोड हुँदैछ...</div>
       </div>
-
     </section>
 
     <aside>
-
       <div class="sidebox">
         <h3 id="quicktitle">उपयोगी सेवा</h3>
-
         <div class="quick">
           <a href="#patro">📅 नेपाली पात्रो</a>
           <a href="#converter">🔁 मिति रूपान्तरण</a>
@@ -420,7 +414,6 @@ footer {
           <a href="#horoscope">✨ राशिफल</a>
           <a href="#holidays">🎉 चाडपर्व</a>
         </div>
-
         <div class="notice">
           उपयोगी सेवाहरू क्रमशः उपलब्ध गराइनेछन्।
         </div>
@@ -439,9 +432,7 @@ footer {
           तिखाकुरा — नेपाल केन्द्रित, विश्वभरका नेपालीका लागि डिजिटल समाचार र उपयोगी जानकारीको प्लेटफर्म।
         </p>
       </div>
-
     </aside>
-
   </div>
 </main>
 
@@ -664,12 +655,12 @@ async function loadNews() {
       <div class="loading">
         अहिले प्रकाशित समाचार उपलब्ध छैनन्।
       </div>`;
+
     ticker.textContent = 'तिखाकुरामा स्वागत छ।';
     return;
   }
 
   showFeatured(data[0]);
-
   cards.replaceChildren();
 
   data.slice(1).forEach(article => {
