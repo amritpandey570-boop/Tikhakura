@@ -3,752 +3,938 @@
 <html lang="ne">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>तिखाकुरा | TIKHAKURA — नेपाली समाचार</title>
-<meta name="description" content="तिखाकुरा — नेपाल र विश्वभरका नेपालीका लागि समाचार तथा उपयोगी जानकारी।">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102b62">
+<meta name="description" content="तिखाकुरा — नेपाल र विश्वभरका नेपालीका लागि समाचार तथा उपयोगी जानकारी।">
+<title>तिखाकुरा | TIKHAKURA — नेपाली समाचार</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
   --red:#ed1024;
   --blue:#1459d9;
   --navy:#102b62;
-  --ink:#172033;
+  --ink:#101827;
   --muted:#687080;
   --line:#e5eaf2;
-  --bg:#f3f6fc;
+  --bg:#f4f6fa;
   --white:#fff;
+  --radius:13px;
+  --shadow:0 5px 22px rgba(16,43,98,.07);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
   font-family:"Noto Sans Devanagari",Arial,sans-serif;
 }
 a{text-decoration:none;color:inherit}
-button{font:inherit;cursor:pointer}
+button,input{font:inherit}
+button{cursor:pointer}
+img{max-width:100%;display:block}
 .container{width:min(1180px,94%);margin:auto}
 
-/* TOP STRIP */
-.top-strip{background:var(--navy);color:#fff;font-size:12px;padding:7px 0}
-.top-inner{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-
-/* HEADER */
-.header{background:#fff;border-bottom:1px solid var(--line)}
-.header-inner{min-height:100px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+/* Header */
+.topline{
+  background:var(--navy);
+  color:#fff;
+  font-size:12px;
+  padding:7px 0;
+}
+.topline-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topline a{color:#fff}
+.header{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  min-height:100px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-mark{width:65px;height:65px;object-fit:contain}
-.brand-word{width:min(230px,45vw);height:auto;max-height:65px;object-fit:contain}
-.header-tagline{color:var(--muted);font-size:12px;text-align:right}
-
-/* DESKTOP NAV */
-.nav-wrap{background:var(--navy)}
-.desktop-nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
-.desktop-nav a{color:white;padding:14px 13px;font-size:14px;font-weight:600}
-.desktop-nav a:hover,.desktop-nav a.active{background:var(--red)}
-
-/* MOBILE NAV */
-.mobile-nav-bar{display:none}
-.mobile-menu{display:none;background:#fff;border-bottom:1px solid var(--line);padding:8px 0 14px}
-.mobile-menu.open{display:block}
-.mobile-menu a{display:block;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--navy);font-weight:600}
-.menu-button{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:9px 14px;font-size:16px;font-weight:700}
-
-/* BREAKING NEWS */
-.breaking{background:#fff;margin:14px auto;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.breaking-title{background:var(--red);color:#fff;font-weight:800;padding:9px 14px;font-size:14px}
-.breaking-list{padding:0 14px}
-.breaking-item{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14px;border-bottom:1px solid var(--line)}
-.breaking-item:last-child{border-bottom:0}
-.breaking-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--red)}
-
-/* ADVERTISEMENT */
-.ad-section{margin:20px auto 24px;position:relative}
-.ad-label{font-size:11px;color:var(--muted);text-align:right;margin:0 4px 6px}
-.ad-slider{
-  position:relative;overflow:hidden;min-height:165px;border-radius:13px;
-  background:linear-gradient(120deg,#102b62,#1459d9,#ed1024);
-  color:white;box-shadow:0 5px 18px #102b6220;
+.brand img{object-fit:contain}
+.brand-mark{width:64px;height:64px}
+.brand-word{width:190px;max-height:65px}
+.brand-name{font-size:27px;font-weight:800;color:var(--navy);line-height:1.2}
+.brand-tagline{font-size:11px;color:var(--muted);margin-top:4px}
+.header-right{display:flex;align-items:center;gap:12px}
+.search-box{
+  display:flex;
+  border:1px solid var(--line);
+  border-radius:30px;
+  overflow:hidden;
+  background:#fff;
 }
-.ad-slide{
-  display:none;min-height:165px;padding:25px 20px;text-align:center;
-  animation:adFade .7s ease;
+.search-box input{
+  border:0;outline:0;padding:10px 14px;width:190px;min-width:0;
 }
-.ad-slide.active{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
+.search-box button{
+  border:0;background:var(--blue);color:#fff;padding:0 15px;
 }
-.ad-slide h2{margin:0 0 10px;font-size:clamp(19px,4vw,28px);line-height:1.5}
-.ad-slide p{margin:0 0 14px;font-size:14px;line-height:1.8}
-.ad-contact{
-  display:inline-block;background:white;color:#102b62;font-weight:800;
-  border-radius:30px;padding:9px 18px;font-size:13px;
+.menu-toggle{
+  display:none;border:0;background:var(--navy);color:#fff;
+  border-radius:8px;padding:9px 12px;font-size:20px;
 }
-.ad-contact:hover{background:#f3f6fc;transform:translateY(-1px)}
-.ad-dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
-.ad-dot{width:8px;height:8px;background:#b8c4d8;border-radius:50%;transition:.3s}
-.ad-dot.active{background:#ed1024;transform:scale(1.25)}
-.ad-slide.ad-image-slide{padding:0;position:relative;min-height:165px;overflow:hidden}
-.ad-image-slide img{
+
+/* Navigation */
+.nav-wrap{background:var(--navy);color:#fff}
+.nav{
+  display:flex;align-items:center;gap:0;
+  overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav a{
+  white-space:nowrap;padding:13px 15px;font-size:14px;
+  border-bottom:3px solid transparent;
+}
+.nav a:hover,.nav a.active{background:#173a7a;border-bottom-color:var(--red)}
+
+/* Breaking news */
+.breaking{
+  background:#fff;border-bottom:1px solid var(--line);
+  margin-bottom:17px;
+}
+.breaking-inner{display:flex;align-items:center;min-height:43px;overflow:hidden}
+.breaking-label{
+  flex:none;background:var(--red);color:#fff;
+  font-weight:700;padding:10px 14px;font-size:13px;
+}
+.breaking-track{padding:0 14px;overflow:hidden;white-space:nowrap}
+.breaking-track span{font-size:13px;color:var(--navy)}
+.breaking-track a{margin-right:35px}
+.breaking-track a:before{content:"●";color:var(--red);margin-right:8px}
+
+/* Ad banner */
+.ad-area{margin:16px auto}
+.ad-banner{
+  position:relative;min-height:112px;border-radius:var(--radius);
+  overflow:hidden;background:linear-gradient(115deg,#102b62,#1459d9);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:18px;
+}
+.ad-banner img{
   position:absolute;inset:0;width:100%;height:100%;
-  object-fit:cover;opacity:.38;
+  object-fit:cover;opacity:.85;
 }
-.ad-image-slide .ad-copy{
-  position:relative;z-index:1;padding:24px 18px;width:100%;
-  background:linear-gradient(90deg,#102b62e8,#102b6240);
+.ad-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,26,63,.78),rgba(8,26,63,.35))}
+.ad-content{position:relative;z-index:1}
+.ad-content h3{font-size:20px;margin:0 0 7px}
+.ad-content p{font-size:13px;margin:0}
+.ad-content a{
+  display:inline-block;margin-top:10px;padding:7px 16px;
+  background:var(--red);color:#fff;border-radius:5px;font-size:12px;
 }
-.ad-business{font-size:11px;font-weight:800;letter-spacing:.3px;margin-bottom:5px}
-.ad-slide.ad-image-slide h2{font-size:clamp(18px,4vw,27px)}
-.ad-dots:empty{display:none}
-.ad-empty{font-size:14px;opacity:.9}
-.ad-slide a{position:relative;z-index:2}
-@keyframes adFade{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
+.ad-label{
+  position:absolute;right:9px;top:8px;z-index:2;
+  background:#ffffffd9;color:#333;padding:3px 8px;
+  border-radius:4px;font-size:10px;
 }
 
-/* PAGE LAYOUT */
-main{padding-bottom:35px}
+/* Main layout */
+.main-grid{
+  display:grid;grid-template-columns:minmax(0,1fr) 300px;
+  gap:20px;align-items:start;
+}
+.section{margin-bottom:23px}
 .section-heading{
   display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin:23px 0 13px;border-bottom:2px solid var(--blue);padding-bottom:8px
+  border-bottom:2px solid var(--navy);margin-bottom:13px;
 }
-.section-heading h2{margin:0;font-size:20px;color:var(--navy);font-weight:800}
-.section-heading span{font-size:12px;color:var(--muted)}
-
-/* FEATURED STORY */
-.featured{
-  background:#fff;border:1px solid var(--line);border-radius:12px;
-  overflow:hidden;display:grid;grid-template-columns:1.15fr 1fr;gap:0
+.section-heading h2{
+  margin:0;background:var(--navy);color:#fff;
+  padding:9px 15px;font-size:17px;
+  border-radius:7px 7px 0 0;
 }
-.feature-image-wrap{
-  background:#f0f2f6;display:flex;align-items:center;
-  justify-content:center;min-height:240px
+.section-heading a{font-size:12px;color:var(--blue);font-weight:700}
+
+/* Featured */
+.featured-grid{
+  display:grid;grid-template-columns:1.5fr 1fr;gap:13px;
 }
-.feature-image{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
-.feature-content{padding:24px}
-.category-label{display:inline-block;color:var(--red);font-size:12px;font-weight:800;margin-bottom:10px}
-.feature-content h1{font-size:25px;line-height:1.55;margin:0 0 12px;color:var(--navy)}
-.summary{color:#505b6e;font-size:14px;line-height:1.9;margin:0 0 16px}
-.meta{font-size:12px;color:var(--muted);margin-bottom:16px}
-.read-button{
-  display:inline-block;background:var(--red);color:#fff;
-  padding:10px 17px;border-radius:7px;font-size:13px;font-weight:700
+.feature-main,.feature-small,.news-card,.side-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);
 }
-.read-button:hover{background:#c90018}
-
-/* NEWS GRID */
-.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.news-card{
-  background:#fff;border:1px solid var(--line);border-radius:10px;
-  overflow:hidden;display:flex;flex-direction:column;min-width:0
+.news-image{position:relative;background:#e9edf4;overflow:hidden}
+.news-image img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.news-image:hover img{transform:scale(1.035)}
+.feature-main .news-image{height:285px}
+.feature-small .news-image{height:130px}
+.category-tag{
+  position:absolute;left:10px;top:10px;
+  background:var(--red);color:#fff;padding:4px 9px;
+  font-size:11px;border-radius:4px;
 }
-.news-image-wrap{background:#f0f2f6;display:flex;justify-content:center;align-items:center}
-.news-image{display:block;width:100%;height:auto;max-height:350px;object-fit:contain}
-.news-content{padding:14px;display:flex;flex-direction:column;flex:1}
-.news-content h3{font-size:16px;line-height:1.65;color:var(--navy);margin:0 0 9px}
-.news-content .summary{font-size:13px;line-height:1.8;margin-bottom:12px}
-.news-content .meta{margin-top:auto}
-.news-content .read-button{align-self:flex-start}
-
-/* CATEGORY SECTIONS */
-.category-block{margin-top:24px}
-.category-block .news-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-
-/* SERVICES */
-.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.service{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px 10px;text-align:center}
-.service-icon{font-size:25px;margin-bottom:7px}
-.service strong{display:block;font-size:13px;color:var(--navy)}
-.service small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-
-/* EMPTY / LOADING */
-.notice{
-  background:#fff;padding:25px;text-align:center;border:1px solid var(--line);
-  border-radius:10px;color:var(--muted);grid-column:1/-1
+.news-body{padding:13px}
+.news-title{
+  font-weight:700;color:var(--navy);
+  line-height:1.55;margin:0 0 8px;
 }
-.hidden{display:none!important}
+.feature-main .news-title{font-size:21px}
+.feature-small .news-title{font-size:14px}
+.news-excerpt{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 9px}
+.news-meta{font-size:11px;color:#8a93a2;display:flex;gap:12px;flex-wrap:wrap}
+.feature-side{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.feature-small .news-body{padding:10px}
 
-/* FOOTER */
-footer{background:var(--navy);color:#fff;margin-top:20px;padding:25px 0;text-align:center;font-size:13px}
-footer p{margin:5px}
+/* News cards */
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.news-card .news-image{height:150px}
+.news-card .news-body{padding:11px}
+.news-card .news-title{font-size:14px}
+.news-card .news-excerpt{font-size:12px}
+.empty-state{
+  background:#fff;border:1px dashed #cbd4e2;
+  border-radius:10px;padding:25px;text-align:center;
+  color:var(--muted);font-size:13px;grid-column:1/-1;
+}
+.loading{padding:20px;text-align:center;color:var(--muted);font-size:13px}
 
-/* TABLET */
+/* Sidebar */
+.sidebar-box{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px;
+  margin-bottom:17px;box-shadow:var(--shadow);
+}
+.sidebar-title{
+  font-size:16px;color:var(--navy);font-weight:800;
+  padding-bottom:9px;border-bottom:2px solid var(--red);
+  margin:0 0 12px;
+}
+.side-news{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.side-news:last-child{border:0}
+.side-news img{width:82px;height:65px;object-fit:cover;border-radius:6px}
+.side-news h4{font-size:12px;line-height:1.5;margin:0;color:var(--navy)}
+.side-news small{font-size:10px;color:var(--muted)}
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-links a{
+  background:#f2f5fb;padding:10px 7px;border-radius:7px;
+  text-align:center;font-size:12px;color:var(--navy);
+  border:1px solid var(--line);
+}
+.quick-links a:hover{background:#e7efff}
+
+/* Search results */
+.search-results{display:none;margin:15px auto}
+.search-results.show{display:block}
+.search-results-inner{
+  background:#fff;padding:15px;border:1px solid var(--line);
+  border-radius:var(--radius);
+}
+.search-results h2{font-size:17px;color:var(--navy)}
+
+/* Footer */
+.footer{background:#0d2451;color:#fff;margin-top:30px}
+.footer-main{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:30px;
+  padding:32px 0;
+}
+.footer h3{font-size:17px;margin:0 0 12px}
+.footer p,.footer a{font-size:12px;color:#d3dced;line-height:1.9}
+.footer-links{display:grid;gap:5px}
+.footer-bottom{
+  border-top:1px solid #ffffff25;text-align:center;
+  padding:13px;font-size:11px;color:#c6d2e7;
+}
+
+/* Responsive */
 @media(max-width:850px){
-  .desktop-nav{display:none}
-  .mobile-nav-bar{display:block;background:var(--navy);padding:9px 0}
-  .mobile-nav-inner{display:flex;justify-content:space-between;align-items:center}
-  .mobile-nav-label{color:#fff;font-size:13px;font-weight:700}
-  .news-grid,.category-block .news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .services{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .main-grid{grid-template-columns:1fr}
+  .sidebar{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .sidebar-box{margin:0}
+  .header-inner{min-height:82px}
+  .brand-mark{width:52px;height:52px}
+  .brand-word{width:150px}
+  .search-box input{width:145px}
 }
-
-/* MOBILE */
 @media(max-width:600px){
   .container{width:94%}
-  .top-inner{font-size:11px}
-  .header-inner{min-height:78px;gap:8px}
-  .brand-mark{width:48px;height:48px}
-  .brand-word{width:min(185px,48vw);max-height:52px}
-  .header-tagline{display:none}
-  .breaking{margin:10px auto}
-  .breaking-title{padding:8px 11px}
-  .breaking-item{font-size:12px;padding:9px 0}
-  .ad-section{margin:14px auto 19px}
-  .ad-slider,.ad-slide{min-height:155px}
-  .ad-slide{padding:20px 14px}
-  .ad-slide h2{font-size:20px}
-  .ad-slide p{font-size:12px}
-  .ad-slide.ad-image-slide{min-height:155px}
-  .ad-image-slide .ad-copy{padding:20px 14px}
-  .section-heading{margin:19px 0 11px}
-  .section-heading h2{font-size:17px}
-  .featured{grid-template-columns:1fr}
-  .feature-image-wrap{min-height:0}
-  .feature-image{max-height:none}
-  .feature-content{padding:15px}
-  .feature-content h1{font-size:20px}
-  .summary{font-size:13px}
-  .news-grid,.category-block .news-grid{grid-template-columns:1fr;gap:12px}
-  .news-card{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start}
-  .news-image-wrap{min-height:100%;align-items:center}
-  .news-image{width:100%;height:auto;max-height:180px}
-  .news-content{padding:10px}
-  .news-content h3{font-size:14px;line-height:1.55}
-  .news-content .summary{font-size:12px;line-height:1.65}
-  .news-content .meta{font-size:10px;margin-bottom:8px}
-  .read-button{font-size:11px;padding:8px 10px}
-  .services{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .service{padding:13px 7px}
+  .topline{font-size:10px}
+  .header-inner{min-height:73px;gap:8px}
+  .brand{gap:7px}
+  .brand-mark{width:43px;height:43px}
+  .brand-word{width:115px;max-height:45px}
+  .brand-name{font-size:21px}
+  .brand-tagline{font-size:9px}
+  .header-right{gap:6px}
+  .search-box input{width:90px;padding:8px;font-size:12px}
+  .search-box button{padding:0 9px;font-size:12px}
+  .menu-toggle{display:block}
+  .nav-wrap{display:none}
+  .nav-wrap.open{display:block}
+  .nav{display:grid;grid-template-columns:repeat(3,1fr)}
+  .nav a{text-align:center;padding:10px 5px;font-size:12px}
+  .breaking-inner{min-height:39px}
+  .breaking-label{font-size:11px;padding:10px}
+  .breaking-track span{font-size:11px}
+  .ad-banner{min-height:100px}
+  .ad-content h3{font-size:16px}
+  .ad-content p{font-size:11px}
+  .featured-grid{grid-template-columns:1fr}
+  .feature-main .news-image{height:220px}
+  .feature-main .news-title{font-size:18px}
+  .feature-side{grid-template-columns:1fr 1fr}
+  .feature-small .news-image{height:105px}
+  .feature-small .news-title{font-size:12px}
+  .news-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .news-card .news-image{height:115px}
+  .news-card .news-body{padding:9px}
+  .news-card .news-title{font-size:12px}
+  .news-card .news-excerpt{font-size:11px}
+  .news-meta{font-size:9px;gap:6px}
+  .sidebar{grid-template-columns:1fr}
+  .footer-main{grid-template-columns:1fr;gap:17px;padding:25px 0}
+}
+@media(max-width:360px){
+  .brand-word{width:95px}
+  .search-box input{width:72px}
 }
 </style>
 </head>
 
 <body>
 
-<div class="top-strip">
-  <div class="container top-inner">
-    <span>तिखाकुरा — सत्य, तथ्य र निष्पक्ष समाचार</span>
-    <span id="todayDate"></span>
+<div class="topline">
+  <div class="container topline-inner">
+    <span id="todayDate">तिखाकुरा — निष्पक्ष समाचार</span>
+    <span>नेपाल र विश्वभरका नेपालीका लागि</span>
   </div>
 </div>
 
 <header class="header">
   <div class="container header-inner">
     <a class="brand" href="index.html" aria-label="TIKHAKURA Home">
-      <img class="brand-mark" src="tikhakura-mark.jpg" alt="TIKHAKURA logo">
-      <img class="brand-word" src="tikhakura-wordmark.jpg" alt="तिखाकुरा TIKHAKURA">
+      <img class="brand-mark" src="tikhakura-mark.jpg" alt="TIKHAKURA लोगो"
+           onerror="this.style.display='none'">
+      <div>
+        <div class="brand-name">तिखाकुरा</div>
+        <div class="brand-tagline">सत्य, तथ्य र निष्पक्ष समाचार</div>
+      </div>
+      <img class="brand-word" src="tikhakura-wordmark.jpg" alt="TIKHAKURA"
+           onerror="this.style.display='none'">
     </a>
-    <div class="header-tagline">
-      नेपाल र विश्वभरका नेपालीका लागि<br>समाचार तथा उपयोगी जानकारी
+
+    <div class="header-right">
+      <form class="search-box" id="searchForm">
+        <input id="searchInput" type="search" placeholder="समाचार खोज्नुहोस्..." aria-label="समाचार खोज्नुहोस्">
+        <button type="submit">खोज</button>
+      </form>
+      <button class="menu-toggle" id="menuToggle" aria-label="मेनु खोल्नुहोस्">☰</button>
     </div>
   </div>
 </header>
 
-<div class="nav-wrap">
-  <nav class="container desktop-nav" aria-label="मुख्य समाचार श्रेणी">
-    <a href="#home" class="active">गृहपृष्ठ</a>
+<div class="nav-wrap" id="navWrap">
+  <nav class="container nav">
+    <a class="active" href="#home">गृहपृष्ठ</a>
     <a href="#national">राष्ट्रिय</a>
+    <a href="#international">अन्तर्राष्ट्रिय</a>
     <a href="#politics">राजनीति</a>
-    <a href="#economy">अर्थतन्त्र</a>
     <a href="#society">समाज</a>
-    <a href="#world">विश्व</a>
+    <a href="#economy">अर्थतन्त्र</a>
     <a href="#sports">खेलकुद</a>
-    <a href="#diaspora">प्रवास</a>
     <a href="#technology">प्रविधि</a>
     <a href="#entertainment">मनोरञ्जन</a>
+    <a href="#diaspora">प्रवास</a>
   </nav>
 </div>
 
-<div class="mobile-nav-bar">
-  <div class="container mobile-nav-inner">
-    <span class="mobile-nav-label">समाचारका श्रेणीहरू</span>
-    <button class="menu-button" id="menuButton" aria-expanded="false" aria-controls="mobileMenu">☰ मेनु</button>
+<div class="breaking">
+  <div class="container breaking-inner">
+    <div class="breaking-label">ब्रेकिङ न्युज</div>
+    <div class="breaking-track">
+      <span id="breakingNews">तिखाकुरामा स्वागत छ — ताजा समाचारका लागि हामीसँग जोडिनुहोस्।</span>
+    </div>
   </div>
 </div>
 
-<nav class="mobile-menu" id="mobileMenu" aria-label="मोबाइल समाचार श्रेणी">
-  <div class="container">
-    <a href="#home">गृहपृष्ठ</a>
-    <a href="#national">राष्ट्रिय</a>
-    <a href="#politics">राजनीति</a>
-    <a href="#economy">अर्थतन्त्र</a>
-    <a href="#society">समाज</a>
-    <a href="#world">विश्व</a>
-    <a href="#sports">खेलकुद</a>
-    <a href="#diaspora">प्रवास</a>
-    <a href="#technology">प्रविधि</a>
-    <a href="#entertainment">मनोरञ्जन</a>
-    <a href="#services">उपयोगी सेवा</a>
-  </div>
-</nav>
-
 <main class="container" id="home">
 
-  <section class="breaking" aria-label="ताजा समाचार">
-    <div class="breaking-title">🔴 ब्रेकिङ न्युज</div>
-    <div class="breaking-list" id="breakingList">
-      <div class="breaking-item">समाचारहरू लोड हुँदैछन्...</div>
-    </div>
-  </section>
-
-  <section class="ad-section" aria-label="विज्ञापन">
-    <div class="ad-label">विज्ञापन</div>
-    <div class="ad-slider" id="adSlider" aria-live="polite">
-      <div class="ad-slide active">
-        <h2>हजुरको प्रचार सामग्री यहाँ रहनेछ</h2>
-        <p>आफ्नो व्यवसाय, सेवा वा उत्पादन हजारौँ पाठकसमक्ष चिनाउनुहोस्।</p>
-        <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
-          विज्ञापनका लागि सम्पर्क गर्नुहोस्
-        </a>
+  <!-- Advertisement banner -->
+  <section class="ad-area" aria-label="विज्ञापन">
+    <div class="ad-banner" id="adBanner">
+      <span class="ad-label">विज्ञापन</span>
+      <div class="ad-content">
+        <h3 id="adTitle">हजुरको प्रचार सामग्री यहाँ रहनेछ</h3>
+        <p id="adDescription">विज्ञापन तथा व्यावसायिक प्रचारका लागि हामीलाई सम्पर्क गर्नुहोस्।</p>
+        <a id="adLink" href="mailto:advertise@tikhakura.com">विज्ञापनका लागि सम्पर्क</a>
       </div>
     </div>
-    <div class="ad-dots" id="adDots" aria-hidden="true">
-      <span class="ad-dot active"></span>
+  </section>
+
+  <div class="search-results" id="searchResults">
+    <div class="search-results-inner">
+      <h2 id="searchHeading">खोज नतिजा</h2>
+      <div class="news-grid" id="searchGrid"></div>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <div class="section-heading">
-      <h2>मुख्य समाचार</h2>
-      <span>आजका प्रमुख समाचार</span>
+  <div class="main-grid">
+    <div class="main-content">
+
+      <!-- Featured news -->
+      <section class="section">
+        <div class="section-heading">
+          <h2>मुख्य समाचार</h2>
+          <a href="#latest">सबै समाचार ↓</a>
+        </div>
+        <div id="featuredNews" class="featured-grid">
+          <div class="loading">समाचार लोड हुँदैछ...</div>
+        </div>
+      </section>
+
+      <!-- Latest -->
+      <section class="section" id="latest">
+        <div class="section-heading">
+          <h2>ताजा समाचार</h2>
+        </div>
+        <div class="news-grid" id="latestNews">
+          <div class="loading">समाचार लोड हुँदैछ...</div>
+        </div>
+      </section>
+
+      <!-- National -->
+      <section class="section" id="national">
+        <div class="section-heading"><h2>राष्ट्रिय समाचार</h2></div>
+        <div class="news-grid" id="nationalNews"></div>
+      </section>
+
+      <!-- International -->
+      <section class="section" id="international">
+        <div class="section-heading"><h2>अन्तर्राष्ट्रिय समाचार</h2></div>
+        <div class="news-grid" id="internationalNews"></div>
+      </section>
+
+      <!-- Politics -->
+      <section class="section" id="politics">
+        <div class="section-heading"><h2>राजनीति</h2></div>
+        <div class="news-grid" id="politicsNews"></div>
+      </section>
+
+      <!-- Society -->
+      <section class="section" id="society">
+        <div class="section-heading"><h2>समाज</h2></div>
+        <div class="news-grid" id="societyNews"></div>
+      </section>
+
+      <!-- Economy -->
+      <section class="section" id="economy">
+        <div class="section-heading"><h2>अर्थतन्त्र</h2></div>
+        <div class="news-grid" id="economyNews"></div>
+      </section>
+
+      <!-- Sports -->
+      <section class="section" id="sports">
+        <div class="section-heading"><h2>खेलकुद</h2></div>
+        <div class="news-grid" id="sportsNews"></div>
+      </section>
+
+      <!-- Technology -->
+      <section class="section" id="technology">
+        <div class="section-heading"><h2>प्रविधि</h2></div>
+        <div class="news-grid" id="technologyNews"></div>
+      </section>
+
+      <!-- Entertainment -->
+      <section class="section" id="entertainment">
+        <div class="section-heading"><h2>मनोरञ्जन</h2></div>
+        <div class="news-grid" id="entertainmentNews"></div>
+      </section>
+
+      <!-- Diaspora -->
+      <section class="section" id="diaspora">
+        <div class="section-heading"><h2>प्रवास — विश्वभरका नेपाली</h2></div>
+        <div class="news-grid" id="diasporaNews"></div>
+      </section>
+
     </div>
-    <div id="featuredNews" class="featured">
-      <div class="notice">समाचार लोड हुँदैछन्...</div>
-    </div>
-  </section>
 
-  <section>
-    <div class="section-heading">
-      <h2>ताजा समाचार</h2>
-      <span>नयाँ अपडेट</span>
-    </div>
-    <div class="news-grid" id="latestNews">
-      <div class="notice">समाचार लोड हुँदैछन्...</div>
-    </div>
-  </section>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <h3 class="sidebar-title">लोकप्रिय समाचार</h3>
+        <div id="popularNews">
+          <div class="loading">समाचार लोड हुँदैछ...</div>
+        </div>
+      </div>
 
-  <section class="category-block" id="national">
-    <div class="section-heading"><h2>राष्ट्रिय समाचार</h2></div>
-    <div class="news-grid" id="nationalNews"></div>
-  </section>
+      <div class="sidebar-box">
+        <h3 class="sidebar-title">उपयोगी जानकारी</h3>
+        <div class="quick-links">
+          <a href="https://www.nepal.gov.np/" target="_blank" rel="noopener">नेपाल सरकार</a>
+          <a href="https://www.mofa.gov.np/" target="_blank" rel="noopener">परराष्ट्र मन्त्रालय</a>
+          <a href="https://www.nepalpolice.gov.np/" target="_blank" rel="noopener">नेपाल प्रहरी</a>
+          <a href="https://www.nrb.org.np/" target="_blank" rel="noopener">नेपाल राष्ट्र बैंक</a>
+          <a href="https://www.dofe.gov.np/" target="_blank" rel="noopener">वैदेशिक रोजगार</a>
+          <a href="https://www.immigration.gov.np/" target="_blank" rel="noopener">अध्यागमन</a>
+        </div>
+      </div>
 
-  <section class="category-block" id="world">
-    <div class="section-heading"><h2>अन्तर्राष्ट्रिय समाचार</h2></div>
-    <div class="news-grid" id="worldNews"></div>
-  </section>
-
-  <section class="category-block" id="sports">
-    <div class="section-heading"><h2>खेलकुद</h2></div>
-    <div class="news-grid" id="sportsNews"></div>
-  </section>
-
-  <section class="category-block" id="economy">
-    <div class="section-heading"><h2>अर्थतन्त्र</h2></div>
-    <div class="news-grid" id="economyNews"></div>
-  </section>
-
-  <section class="category-block" id="diaspora">
-    <div class="section-heading"><h2>प्रवास</h2></div>
-    <div class="news-grid" id="diasporaNews"></div>
-  </section>
-
-  <section id="services">
-    <div class="section-heading">
-      <h2>उपयोगी सेवा</h2>
-      <span>दैनिक जीवनका लागि</span>
-    </div>
-    <div class="services">
-      <div class="service"><div class="service-icon">📅</div><strong>नेपाली पात्रो</strong><small>मिति तथा तिथि</small></div>
-      <div class="service"><div class="service-icon">💱</div><strong>विनिमय दर</strong><small>विदेशी मुद्रा</small></div>
-      <div class="service"><div class="service-icon">🌤️</div><strong>मौसम</strong><small>मौसम जानकारी</small></div>
-      <div class="service"><div class="service-icon">🔄</div><strong>मिति रूपान्तरण</strong><small>वि.सं. र ई.सं.</small></div>
-      <div class="service"><div class="service-icon">🕒</div><strong>नेपाल समय</strong><small>स्थानीय समय</small></div>
-      <div class="service"><div class="service-icon">🎉</div><strong>चाडपर्व</strong><small>पर्व तथा बिदा</small></div>
-      <div class="service"><div class="service-icon">♈</div><strong>राशिफल</strong><small>दैनिक राशिफल</small></div>
-      <div class="service"><div class="service-icon">📌</div><strong>महत्त्वपूर्ण दिन</strong><small>विशेष दिवस</small></div>
-    </div>
-  </section>
-
+      <div class="sidebar-box">
+        <h3 class="sidebar-title">विज्ञापन दिनुहोस्</h3>
+        <p style="font-size:12px;color:#687080;line-height:1.8">
+          आफ्नो व्यवसाय, सेवा वा उत्पादनको प्रचार तिखाकुरामार्फत गर्नुहोस्।
+        </p>
+        <a href="mailto:advertise@tikhakura.com"
+           style="display:block;background:#ed1024;color:#fff;text-align:center;padding:10px;border-radius:6px;font-size:13px">
+          विज्ञापनका लागि सम्पर्क
+        </a>
+      </div>
+    </aside>
+  </div>
 </main>
 
-<footer>
-  <div class="container">
-    <p><strong>तिखाकुरा | TIKHAKURA</strong></p>
-    <p>नेपाल र विश्वभरका नेपालीका लागि समाचार तथा उपयोगी जानकारी।</p>
-    <p>© <span id="year"></span> TIKHAKURA. सर्वाधिकार सुरक्षित।</p>
+<footer class="footer">
+  <div class="container footer-main">
+    <div>
+      <h3>तिखाकुरा | TIKHAKURA</h3>
+      <p>नेपाल तथा विश्वभर रहेका नेपाली समुदायका लागि समाचार र उपयोगी जानकारी प्रदान गर्ने हाम्रो उद्देश्य हो।</p>
+      <p>सत्य, तथ्य र निष्पक्ष समाचार।</p>
+    </div>
+    <div>
+      <h3>महत्त्वपूर्ण लिङ्क</h3>
+      <div class="footer-links">
+        <a href="#home">गृहपृष्ठ</a>
+        <a href="#national">राष्ट्रिय समाचार</a>
+        <a href="#international">अन्तर्राष्ट्रिय समाचार</a>
+        <a href="#sports">खेलकुद</a>
+        <a href="#diaspora">प्रवास</a>
+      </div>
+    </div>
+    <div>
+      <h3>सम्पर्क</h3>
+      <p>समाचार, सुझाव तथा विज्ञापनका लागि:</p>
+      <a href="mailto:contact@tikhakura.com">contact@tikhakura.com</a>
+      <p>वेबसाइट: www.tikhakura.com</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © <span id="year"></span> TIKHAKURA. सर्वाधिकार सुरक्षित।
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* SUPABASE CONNECTION */
+/* ==========================================
+   TIKHAKURA SUPABASE CONNECTION
+========================================== */
+
 const SUPABASE_URL = "https://diipzwdhpfgwnyobjhcz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_kvrVKagu7Nu6E1TNXeUNFA_RDOtVFbx";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* DATE */
-document.getElementById("todayDate").textContent =
-  new Intl.DateTimeFormat("ne-NP", {
-    year:"numeric", month:"long", day:"numeric"
-  }).format(new Date());
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-document.getElementById("year").textContent = new Date().getFullYear();
+let allArticles = [];
+let activeAds = [];
+let adIndex = 0;
+let adTimer = null;
 
-/* MOBILE MENU */
-const menuButton = document.getElementById("menuButton");
-const mobileMenu = document.getElementById("mobileMenu");
+const FALLBACK_IMAGE =
+  "https://placehold.co/800x450/e9edf4/102b62?text=TIKHAKURA";
 
-menuButton.addEventListener("click", () => {
-  const isOpen = mobileMenu.classList.toggle("open");
-  menuButton.setAttribute("aria-expanded", String(isOpen));
-  menuButton.textContent = isOpen ? "✕ बन्द गर्नुहोस्" : "☰ मेनु";
-});
+/* ==========================================
+   HELPERS
+========================================== */
 
-mobileMenu.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => {
-    mobileMenu.classList.remove("open");
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.textContent = "☰ मेनु";
-  });
-});
-
-/* SAFE HELPERS */
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
+  });
 }
 
-function safeHttpUrl(value) {
-  if(!value)return "";
+function safeURL(value, fallback = "#") {
   try {
-    const url=new URL(value);
-    if(url.protocol==="https:"||url.protocol==="http:")return url.href;
-  } catch(error) {}
-  return "";
+    const url = new URL(value, window.location.origin);
+    if (["http:", "https:"].includes(url.protocol)) return url.href;
+  } catch(e) {}
+  return fallback;
 }
 
-/* ADVERTISEMENT SLIDER */
-const adSlider=document.getElementById("adSlider");
-const adDots=document.getElementById("adDots");
-let adTimer=null;
-let adCurrent=0;
-
-function showAdSlide(index){
-  const slides=adSlider.querySelectorAll(".ad-slide");
-  const dots=adDots.querySelectorAll(".ad-dot");
-
-  if(!slides.length)return;
-
-  adCurrent=(index+slides.length)%slides.length;
-
-  slides.forEach((slide,i)=>{
-    slide.classList.toggle("active",i===adCurrent);
-  });
-
-  dots.forEach((dot,i)=>{
-    dot.classList.toggle("active",i===adCurrent);
-  });
+function getImage(article) {
+  return safeURL(article.cover_image_url || "", FALLBACK_IMAGE);
 }
 
-function startAdSlider(){
-  if(adTimer){
-    clearInterval(adTimer);
-    adTimer=null;
-  }
-
-  const slides=adSlider.querySelectorAll(".ad-slide");
-
-  if(slides.length<=1){
-    adDots.style.display="none";
-    return;
-  }
-
-  adDots.style.display="flex";
-
-  adTimer=setInterval(()=>{
-    showAdSlide(adCurrent+1);
-  },4500);
-}
-
-function showDefaultAds(){
-  adSlider.innerHTML=`
-    <div class="ad-slide active">
-      <h2>हजुरको प्रचार सामग्री यहाँ रहनेछ</h2>
-      <p>आफ्नो व्यवसाय, सेवा वा उत्पादन हजारौँ पाठकसमक्ष चिनाउनुहोस्।</p>
-      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
-        विज्ञापनका लागि सम्पर्क गर्नुहोस्
-      </a>
-    </div>
-    <div class="ad-slide">
-      <h2>आफ्नो व्यवसायलाई चिनाउनुहोस्</h2>
-      <p>तिखाकुरामा डिजिटल विज्ञापन राखेर आफ्नो ग्राहकसम्म पुग्नुहोस्।</p>
-      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
-        WhatsApp मार्फत सम्पर्क
-      </a>
-    </div>
-    <div class="ad-slide">
-      <h2>तिखाकुरामा विज्ञापन गर्नुहोस्</h2>
-      <p>विज्ञापन तथा प्रचार सामग्रीका लागि सम्पर्क नं. 009779867524304</p>
-      <a class="ad-contact" href="https://wa.me/9779867524304" target="_blank" rel="noopener noreferrer">
-        विज्ञापन बुक गर्नुहोस्
-      </a>
-    </div>
-  `;
-
-  adDots.innerHTML=`
-    <span class="ad-dot active"></span>
-    <span class="ad-dot"></span>
-    <span class="ad-dot"></span>
-  `;
-
-  adCurrent=0;
-  startAdSlider();
-}
-
-function renderAdvertisements(ads){
-  if(!ads||!ads.length){
-    showDefaultAds();
-    return;
-  }
-
-  adSlider.innerHTML="";
-  adDots.innerHTML="";
-
-  ads.forEach((ad,index)=>{
-    const title=escapeHTML(ad.title||"विज्ञापन");
-    const description=escapeHTML(ad.description||"");
-    const business=escapeHTML(ad.advertiser_name||"");
-    const image=safeHttpUrl(ad.image_url);
-    const click=safeHttpUrl(ad.click_url);
-
-    const slide=document.createElement("div");
-    slide.className="ad-slide"+(image?" ad-image-slide":"")+(index===0?" active":"");
-
-    const advertiser=business
-      ? `<div class="ad-business">${business}</div>`
-      : "";
-
-    const descriptionHTML=description
-      ? `<p>${description}</p>`
-      : "";
-
-    const buttonHTML=click
-      ? `<a class="ad-contact" href="${escapeHTML(click)}" target="_blank" rel="noopener noreferrer">थप जानकारी लिनुहोस् →</a>`
-      : "";
-
-    if(image){
-      const imageHTML=`
-        <img src="${escapeHTML(image)}" alt="${title}" loading="lazy">
-        <div class="ad-copy">
-          ${advertiser}
-          <h2>${title}</h2>
-          ${descriptionHTML}
-          ${buttonHTML}
-        </div>
-      `;
-      slide.innerHTML=imageHTML;
-    }else{
-      slide.innerHTML=`
-        ${advertiser}
-        <h2>${title}</h2>
-        ${descriptionHTML}
-        ${buttonHTML}
-      `;
-    }
-
-    adSlider.appendChild(slide);
-
-    const dot=document.createElement("span");
-    dot.className="ad-dot"+(index===0?" active":"");
-    adDots.appendChild(dot);
-  });
-
-  adCurrent=0;
-  startAdSlider();
-}
-
-async function loadAdvertisements(){
-  try{
-    const {data,error}=await db
-      .from("advertisements")
-      .select("id,title,description,image_url,click_url,advertiser_name")
-      .eq("active",true)
-      .order("created_at",{ascending:false});
-
-    if(error)throw error;
-
-    renderAdvertisements(data||[]);
-  }catch(error){
-    console.error("Advertisement loading error:",error);
-    showDefaultAds();
-  }
-}
-
-/* NEWS HELPERS */
-function categoryName(category) {
-  const names = {
+function getCategoryName(category) {
+  const categories = {
     national:"राष्ट्रिय",
+    international:"अन्तर्राष्ट्रिय",
     politics:"राजनीति",
-    economy:"अर्थतन्त्र",
     society:"समाज",
-    world:"विश्व",
-    entertainment:"मनोरञ्जन",
+    economy:"अर्थतन्त्र",
     sports:"खेलकुद",
     technology:"प्रविधि",
+    entertainment:"मनोरञ्जन",
     diaspora:"प्रवास"
   };
-  return names[category] || "समाचार";
+  return categories[String(category || "").toLowerCase()] || "समाचार";
 }
 
-function articleURL(article) {
-  return "article.html?slug=" + encodeURIComponent(article.slug || "");
+function getArticleTitle(article) {
+  return article.title_ne || article.title_en || "शीर्षक उपलब्ध छैन";
 }
 
-function articleDate(article) {
+function getArticleDate(article) {
   if (!article.published_at) return "";
   const date = new Date(article.published_at);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("ne-NP", {
-    year:"numeric", month:"short", day:"numeric"
-  }).format(date);
+  return date.toLocaleDateString("ne-NP", {
+    year:"numeric",
+    month:"short",
+    day:"numeric"
+  });
 }
 
-function imageHTML(article, className) {
-  const image=safeHttpUrl(article.cover_image_url);
-  if (!image) return "";
-
-  return `
-    <div class="${className === "feature-image" ? "feature-image-wrap" : "news-image-wrap"}">
-      <img class="${className}"
-        src="${escapeHTML(image)}"
-        alt="${escapeHTML(article.title_ne)}"
-        loading="lazy">
-    </div>`;
+function articleURL(article) {
+  const slug = encodeURIComponent(article.slug || "");
+  return "article.html?slug=" + slug;
 }
 
-function readButton(article) {
-  return `<a class="read-button" href="${articleURL(article)}">पूरा समाचार पढ्नुहोस् →</a>`;
+function noNews(message = "यस श्रेणीमा अहिले समाचार उपलब्ध छैन।") {
+  return `<div class="empty-state">${escapeHTML(message)}</div>`;
 }
 
-function renderCard(article) {
+function createNewsCard(article) {
+  const title = escapeHTML(getArticleTitle(article));
+  const excerpt = escapeHTML(article.excerpt || "");
+  const category = escapeHTML(getCategoryName(article.category));
+  const date = escapeHTML(getArticleDate(article));
+  const image = escapeHTML(getImage(article));
+  const link = escapeHTML(articleURL(article));
+
   return `
     <article class="news-card">
-      ${imageHTML(article, "news-image")}
-      <div class="news-content">
-        <span class="category-label">${categoryName(article.category)}</span>
-        <h3>${escapeHTML(article.title_ne)}</h3>
-        <p class="summary">${escapeHTML(article.excerpt || "")}</p>
-        <div class="meta">${articleDate(article)}</div>
-        ${readButton(article)}
-      </div>
-    </article>`;
+      <a href="${link}">
+        <div class="news-image">
+          <img src="${image}" alt="${title}" loading="lazy"
+               onerror="this.src='${FALLBACK_IMAGE}'">
+          <span class="category-tag">${category}</span>
+        </div>
+        <div class="news-body">
+          <h3 class="news-title">${title}</h3>
+          ${excerpt ? `<p class="news-excerpt">${excerpt}</p>` : ""}
+          <div class="news-meta"><span>${date}</span></div>
+        </div>
+      </a>
+    </article>
+  `;
 }
 
-function emptyCategory(message) {
-  return `<div class="notice">${message}</div>`;
+function renderCards(elementId, articles, limit = 6) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+
+  const selected = articles.slice(0, limit);
+  element.innerHTML = selected.length
+    ? selected.map(createNewsCard).join("")
+    : noNews();
 }
 
-/* LOAD NEWS */
-async function loadNews() {
-  const featuredBox = document.getElementById("featuredNews");
-  const latestBox = document.getElementById("latestNews");
-  const breakingBox = document.getElementById("breakingList");
+/* ==========================================
+   LOAD PUBLISHED ARTICLES
+========================================== */
+
+async function loadArticles() {
+  const latestElement = document.getElementById("latestNews");
 
   try {
-    const { data, error } = await db
+    const { data, error } = await supabaseClient
       .from("articles")
       .select("title_ne,title_en,slug,excerpt,content,cover_image_url,category,status,published_at")
       .eq("status", "published")
       .order("published_at", { ascending:false })
-      .limit(50);
+      .limit(100);
 
     if (error) throw error;
 
-    const articles = data || [];
+    allArticles = data || [];
+    renderHomepage();
 
-    if (!articles.length) {
-      featuredBox.innerHTML = emptyCategory("अहिले प्रकाशित समाचार उपलब्ध छैनन्।");
-      latestBox.innerHTML = emptyCategory("नयाँ समाचार प्रकाशित भएपछि यहाँ देखिनेछन्।");
-      breakingBox.innerHTML = `<div class="breaking-item">अहिले ब्रेकिङ समाचार उपलब्ध छैन।</div>`;
-
-      ["nationalNews","worldNews","sportsNews","economyNews","diasporaNews"].forEach(id => {
-        document.getElementById(id).innerHTML = emptyCategory("समाचार उपलब्ध छैन।");
-      });
-
-      return;
-    }
-
-    breakingBox.innerHTML = articles.slice(0,2).map(article => `
-      <a class="breaking-item" href="${articleURL(article)}">
-        <span class="breaking-dot"></span>
-        <span>${escapeHTML(article.title_ne)}</span>
-      </a>
-    `).join("");
-
-    const featured = articles[0];
-
-    featuredBox.innerHTML = `
-      ${imageHTML(featured, "feature-image")}
-      <div class="feature-content">
-        <span class="category-label">${categoryName(featured.category)}</span>
-        <h1>${escapeHTML(featured.title_ne)}</h1>
-        <p class="summary">${escapeHTML(featured.excerpt || "")}</p>
-        <div class="meta">${articleDate(featured)}</div>
-        ${readButton(featured)}
-      </div>
-    `;
-
-    const used = new Set([featured.slug]);
-    const latest = articles.slice(1,6);
-    latest.forEach(a => used.add(a.slug));
-
-    latestBox.innerHTML = latest.length
-      ? latest.map(renderCard).join("")
-      : emptyCategory("थप समाचार उपलब्ध छैन।");
-
-    const sections = [
-      {category:"national", id:"nationalNews"},
-      {category:"world", id:"worldNews"},
-      {category:"sports", id:"sportsNews"},
-      {category:"economy", id:"economyNews"},
-      {category:"diaspora", id:"diasporaNews"}
-    ];
-
-    sections.forEach(section => {
-      const matching = articles.filter(article =>
-        article.category === section.category && !used.has(article.slug)
-      ).slice(0,2);
-
-      matching.forEach(article => used.add(article.slug));
-
-      document.getElementById(section.id).innerHTML = matching.length
-        ? matching.map(renderCard).join("")
-        : emptyCategory("यस श्रेणीमा अहिले नयाँ समाचार छैन।");
-    });
-
-  } catch (error) {
-    console.error("TIKHAKURA news loading error:", error);
-
-    featuredBox.innerHTML = emptyCategory("समाचार लोड हुन सकेन। कृपया केही समयपछि फेरि प्रयास गर्नुहोस्।");
-    latestBox.innerHTML = emptyCategory("समाचार लोड हुन सकेन।");
-    breakingBox.innerHTML = `<div class="breaking-item">समाचार लोड हुन सकेन।</div>`;
+  } catch(error) {
+    console.error("Article loading error:", error);
+    latestElement.innerHTML =
+      noNews("समाचार लोड हुन सकेन। कृपया केही समयपछि पुनः प्रयास गर्नुहोस्।");
+    document.getElementById("featuredNews").innerHTML =
+      noNews("मुख्य समाचार लोड हुन सकेन।");
   }
 }
 
-/* START PAGE */
-loadAdvertisements();
-loadNews();
+/* ==========================================
+   RENDER HOMEPAGE
+========================================== */
 
-/* Refresh advertisements periodically */
-setInterval(loadAdvertisements,60000);
+function renderHomepage() {
+  const articles = allArticles;
+
+  // Main featured story
+  const featured = articles.slice(0, 5);
+  const featuredElement = document.getElementById("featuredNews");
+
+  if (featured.length) {
+    const main = featured[0];
+
+    featuredElement.innerHTML = `
+      <article class="feature-main">
+        <a href="${escapeHTML(articleURL(main))}">
+          <div class="news-image">
+            <img src="${escapeHTML(getImage(main))}"
+                 alt="${escapeHTML(getArticleTitle(main))}"
+                 loading="eager">
+            <span class="category-tag">${escapeHTML(getCategoryName(main.category))}</span>
+          </div>
+          <div class="news-body">
+            <h2 class="news-title">${escapeHTML(getArticleTitle(main))}</h2>
+            <p class="news-excerpt">${escapeHTML(main.excerpt || "")}</p>
+            <div class="news-meta">${escapeHTML(getArticleDate(main))}</div>
+          </div>
+        </a>
+      </article>
+      <div class="feature-side">
+        ${featured.slice(1,5).map(article => `
+          <article class="feature-small">
+            <a href="${escapeHTML(articleURL(article))}">
+              <div class="news-image">
+                <img src="${escapeHTML(getImage(article))}"
+                     alt="${escapeHTML(getArticleTitle(article))}" loading="lazy">
+                <span class="category-tag">${escapeHTML(getCategoryName(article.category))}</span>
+              </div>
+              <div class="news-body">
+                <h3 class="news-title">${escapeHTML(getArticleTitle(article))}</h3>
+                <div class="news-meta">${escapeHTML(getArticleDate(article))}</div>
+              </div>
+            </a>
+          </article>
+        `).join("")}
+      </div>
+    `;
+  } else {
+    featuredElement.innerHTML = noNews("अहिलेसम्म समाचार प्रकाशित गरिएको छैन।");
+  }
+
+  // Latest news
+  renderCards("latestNews", articles.slice(0, 12), 12);
+
+  // Category sections
+  const categoryTargets = {
+    national:"nationalNews",
+    international:"internationalNews",
+    politics:"politicsNews",
+    society:"societyNews",
+    economy:"economyNews",
+    sports:"sportsNews",
+    technology:"technologyNews",
+    entertainment:"entertainmentNews",
+    diaspora:"diasporaNews"
+  };
+
+  Object.entries(categoryTargets).forEach(([category, elementId]) => {
+    const matching = articles.filter(article =>
+      String(article.category || "").toLowerCase() === category
+    );
+    renderCards(elementId, matching, 6);
+  });
+
+  // Popular news: latest published stories
+  const popular = document.getElementById("popularNews");
+  if (articles.length) {
+    popular.innerHTML = articles.slice(0, 5).map(article => `
+      <a class="side-news" href="${escapeHTML(articleURL(article))}">
+        <img src="${escapeHTML(getImage(article))}"
+             alt="${escapeHTML(getArticleTitle(article))}" loading="lazy">
+        <div>
+          <h4>${escapeHTML(getArticleTitle(article))}</h4>
+          <small>${escapeHTML(getArticleDate(article))}</small>
+        </div>
+      </a>
+    `).join("");
+  } else {
+    popular.innerHTML = noNews();
+  }
+
+  // Breaking news ticker
+  const breaking = articles.slice(0, 5);
+  document.getElementById("breakingNews").innerHTML = breaking.length
+    ? breaking.map(article =>
+        `<a href="${escapeHTML(articleURL(article))}">${escapeHTML(getArticleTitle(article))}</a>`
+      ).join("")
+    : "तिखाकुरामा स्वागत छ — ताजा समाचारका लागि हामीसँग जोडिनुहोस्।";
+}
+
+/* ==========================================
+   SEARCH
+========================================== */
+
+document.getElementById("searchForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const resultBox = document.getElementById("searchResults");
+  const resultGrid = document.getElementById("searchGrid");
+  const heading = document.getElementById("searchHeading");
+
+  if (!query) {
+    resultBox.classList.remove("show");
+    return;
+  }
+
+  const matches = allArticles.filter(article => {
+    const searchable = [
+      article.title_ne,
+      article.title_en,
+      article.excerpt,
+      article.content,
+      getCategoryName(article.category)
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  heading.textContent = `“${query}” का लागि खोज नतिजा (${matches.length})`;
+  resultGrid.innerHTML = matches.length
+    ? matches.map(createNewsCard).join("")
+    : noNews("माफ गर्नुहोस्, तपाईंले खोज्नुभएको समाचार भेटिएन।");
+
+  resultBox.classList.add("show");
+  resultBox.scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* ==========================================
+   LOAD ADVERTISEMENTS
+========================================== */
+
+function showAd(ad) {
+  const banner = document.getElementById("adBanner");
+  const title = document.getElementById("adTitle");
+  const description = document.getElementById("adDescription");
+  const link = document.getElementById("adLink");
+
+  // Remove any previous background image
+  const previousImage = banner.querySelector(".ad-background");
+  if (previousImage) previousImage.remove();
+
+  title.textContent = ad.title || "विज्ञापन";
+  description.textContent = ad.description || ad.advertiser_name || "";
+
+  const clickURL = safeURL(ad.click_url || "", "");
+  if (clickURL) {
+    link.href = clickURL;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "थप जानकारी";
+  } else {
+    link.href = "mailto:advertise@tikhakura.com";
+    link.removeAttribute("target");
+    link.textContent = "विज्ञापनका लागि सम्पर्क";
+  }
+
+  if (ad.image_url) {
+    const imageURL = safeURL(ad.image_url, "");
+    if (imageURL) {
+      const img = document.createElement("img");
+      img.className = "ad-background";
+      img.src = imageURL;
+      img.alt = ad.title || "विज्ञापन";
+      banner.insertBefore(img, banner.firstChild);
+
+      const overlay = document.createElement("div");
+      overlay.className = "ad-overlay";
+      banner.insertBefore(overlay, banner.children[1]);
+    }
+  }
+}
+
+function startAdRotation() {
+  if (!activeAds.length) return;
+
+  adIndex = 0;
+  showAd(activeAds[adIndex]);
+
+  if (adTimer) clearInterval(adTimer);
+
+  if (activeAds.length > 1) {
+    adTimer = setInterval(() => {
+      adIndex = (adIndex + 1) % activeAds.length;
+      showAd(activeAds[adIndex]);
+    }, 5000);
+  }
+}
+
+async function loadAdvertisements() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("advertisements")
+      .select("id,title,description,image_url,click_url,advertiser_name,active,created_at")
+      .eq("active", true)
+      .order("created_at", { ascending:false });
+
+    if (error) throw error;
+
+    activeAds = data || [];
+
+    if (activeAds.length) {
+      startAdRotation();
+    }
+  } catch(error) {
+    console.error("Advertisement loading error:", error);
+    // The default advertisement message remains visible.
+  }
+}
+
+/* ==========================================
+   MOBILE MENU
+========================================== */
+
+document.getElementById("menuToggle").addEventListener("click", function() {
+  document.getElementById("navWrap").classList.toggle("open");
+});
+
+document.querySelectorAll(".nav a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("navWrap").classList.remove("open");
+  });
+});
+
+/* ==========================================
+   DATE AND STARTUP
+========================================== */
+
+document.getElementById("todayDate").textContent =
+  new Date().toLocaleDateString("ne-NP", {
+    weekday:"long",
+    year:"numeric",
+    month:"long",
+    day:"numeric"
+  });
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+async function startWebsite() {
+  await Promise.all([
+    loadArticles(),
+    loadAdvertisements()
+  ]);
+}
+
+startWebsite();
 </script>
+
 </body>
 </html>
